@@ -525,6 +525,24 @@ async def evaluate_agent(
         actual = can_transition(current, target)
         add_case(f"transition_{idx}", f"Gestor: {current} → {target}", actual == expected, f"Esperado: {expected}; obtenido: {actual}")
 
+    # Exercise the same cross-check used by the operational coordinator without Gemini or DB writes.
+    from app.services.replenishment_crosscheck import build_crosscheck
+    sample_rows = [dict(product_id="EVAL-A", product_name="Medicamento A", status="bajo_stock", current_stock=12, target_stock=40, forecast_demand_horizon=55),
+                   dict(product_id="EVAL-B", product_name="Medicamento B", status="bajo_stock", current_stock=20, target_stock=35),
+                   dict(product_id="EVAL-C", product_name="Medicamento C", status="bajo_stock", current_stock=5, target_stock=10)]
+    sample_catalog = [dict(id="1", sku="EVAL-A", stock=14), dict(id="2", sku="EVAL-B", stock=20)]
+    for status in ("pendiente", "pospuesto", "recibido"):
+        crossed = build_crosscheck(sample_rows, sample_catalog, [dict(product_id="1", status=status, planned_units=28, received_units=28 if status == "recibido" else 0)])
+        by_sku = {row["sku"]: row for row in crossed}
+        a, b, c = (by_sku.get(sku, {}) for sku in ("EVAL-A", "EVAL-B", "EVAL-C"))
+        is_open = status in ("pendiente", "pospuesto")
+        add_case(f"crosscheck_{status}", f"Colaboración: seguimiento {status}",
+                 bool(a.get("followups")) == is_open and a.get("priority") == (1 if is_open else 0) and not b.get("followups") and b.get("priority") == 0 and c.get("priority") == 2,
+                 f"Seguimiento abierto esperado: {is_open}; obtenido: {bool(a.get('followups'))}. SKU sin catálogo requiere revisión.")
+    add_case("crosscheck_stock", "Colaboración: stock histórico y vigente",
+             a.get("historical_stock") == 12 and a.get("current_stock") == 14 and a.get("recommended") == 28 and a.get("forecast") == 55,
+             f"Histórico: {a.get('historical_stock')}; vigente: {a.get('current_stock')}; recomendación histórica: {a.get('recommended')}; pronóstico: {a.get('forecast')}.")
+
     applicable = [case for case in cases if case["passed"] is not None]
     passed = sum(1 for case in applicable if case["passed"])
     failed = sum(1 for case in applicable if not case["passed"])

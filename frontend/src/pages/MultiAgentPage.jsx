@@ -84,6 +84,14 @@ export default function MultiAgentPage() {
   // Esta sección solo registra seguimientos recomendados por un análisis real.
   const [recommendedProducts, setRecommendedProducts] = useState([]);
   const [recommendationSku, setRecommendationSku] = useState(incomingSku);
+  const [recommendationSearch, setRecommendationSearch] = useState("");
+  const [followupSearch, setFollowupSearch] = useState("");
+  const [confirmation, setConfirmation] = useState(null);
+  const askConfirmation = (message) => new Promise(resolve => setConfirmation({ message, resolve }));
+  const closeConfirmation = (accepted) => {
+    confirmation?.resolve(accepted);
+    setConfirmation(null);
+  };
   const [plannedUnits, setPlannedUnits] = useState("");
   const [recommendationLoading, setRecommendationLoading] = useState(false);
   const [selectedFollowupData, setSelectedFollowupData] = useState(null);
@@ -147,7 +155,7 @@ export default function MultiAgentPage() {
     if (!Number.isInteger(planned) || planned <= 0) {
       return toast.error("Ingresa una cantidad planificada válida");
     }
-    if (!window.confirm(
+    if (!await askConfirmation(
       `¿Registrar reposición de ${planned} unidades para ${stockRule.product_name}? ` +
       "Se guardará como regla de stock, NO como predicción XGBoost."
     )) return;
@@ -159,6 +167,7 @@ export default function MultiAgentPage() {
         notes: "Seguimiento aceptado desde React; recomendación por regla de stock (no XGBoost)",
       });
       await loadFollowups();
+      setFollowupSearch("");
       setFollowupId(data.id);
       setPreview(null);
       toast.success("Seguimiento pendiente registrado. Continúa con el paso 4.");
@@ -175,6 +184,7 @@ export default function MultiAgentPage() {
   useEffect(() => {
     let active = true;
     setRecommendedProducts([]);
+    setRecommendationSearch("");
     setRecommendationSku("");
     setPlannedUnits("");
     if (!analysisId) return () => { active = false; };
@@ -257,7 +267,7 @@ export default function MultiAgentPage() {
       const note = Number.isFinite(analysisStock) && liveStock !== analysisStock
         ? `El análisis tenía ${analysisStock} unidades; el catálogo tiene actualmente ${liveStock}.`
         : `El stock actual del catálogo es ${liveStock}.`;
-      if (!window.confirm(
+      if (!await askConfirmation(
         `¿Registrar ${qty} unidades para ${product.name}?\n${note}\n` +
         "La recomendación es histórica; confirma que aún deseas planificarla."
       )) return;
@@ -270,6 +280,7 @@ export default function MultiAgentPage() {
       const updated = await loadFollowups();
       setSelectedCatalogId(String(product.id));
       const created = updated.find(f => f.id === data.id);
+      setFollowupSearch("");
       setFollowupId(data.id);
       setPreview(null);
       toast.success(`Seguimiento creado para ${created?.product_name || product.name}`);
@@ -290,12 +301,12 @@ export default function MultiAgentPage() {
     }
     const qty = Number(selected.planned_units);
     if (!Number.isInteger(qty) || qty <= 0) return;
-    const confirmed = window.confirm(
+    setReceiptBusy(true);
+    const confirmed = await askConfirmation(
       `¿Confirmas que realmente se recibieron ${qty} unidades de ${selected.product_name} (${selected.product_sku})? ` +
       "Esta operación cambiará el stock REAL del producto y registrará un movimiento de inventario."
     );
-    if (!confirmed) return;
-    setReceiptBusy(true);
+    if (!confirmed) { setReceiptBusy(false); return; }
     const stockBefore = productStock?.stock ?? null;
     try {
       const { data } = await multiAgentService.receiveFollowup(selected.id, {
@@ -416,7 +427,7 @@ export default function MultiAgentPage() {
   const prepareAction = async (event) => {
     event.preventDefault();
 
-    if (!followupId || !actionMessage.trim() || loading) {
+    if (!canManage || !followupId || !actionMessage.trim() || loading) {
       toast.error("Selecciona un seguimiento y escribe la acción");
       return;
     }
@@ -493,6 +504,11 @@ export default function MultiAgentPage() {
     }
   };
 
+  const normalizeSearch = value => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const matchesSearch = (query, ...fields) => normalizeSearch(query).trim().split(/\s+/).every(word => normalizeSearch(fields.join(" ")).includes(word));
+  const filteredRecommendations = recommendedProducts.filter(p => String(p.product_id) === String(recommendationSku) || matchesSearch(recommendationSearch, p.product_name, p.product_id));
+  const filteredFollowups = followups.filter(f => String(f.id) === String(followupId) || matchesSearch(followupSearch, f.product_name, f.product_sku, f.status));
+  const canManage = ["pendiente", "pospuesto"].includes(selectedFollowupData?.status);
   const inputClass =
     "w-full rounded-lg border border-slate-300 bg-white p-3 text-sm text-slate-800";
 
@@ -501,6 +517,18 @@ export default function MultiAgentPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-5">
+      {confirmation && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+          <div role="dialog" aria-modal="true" aria-labelledby="confirmation-title" className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl space-y-4">
+            <h2 id="confirmation-title" className="text-lg font-semibold">Confirmar operación</h2>
+            <p className="whitespace-pre-line text-sm text-slate-700">{confirmation.message}</p>
+            <div className="flex justify-end gap-3">
+              <button type="button" autoFocus className="rounded-lg border px-4 py-2 text-sm" onClick={() => closeConfirmation(false)}>Cancelar</button>
+              <button type="button" className={buttonClass} onClick={() => closeConfirmation(true)}>Confirmar</button>
+            </div>
+          </div>
+        </div>
+      )}
       <div>
         <h1 className="text-2xl font-bold text-slate-900">
           Asistente multiagente
@@ -695,6 +723,10 @@ export default function MultiAgentPage() {
         </p>
         <form onSubmit={createFollowupFromAnalysis} className="space-y-3">
           <label className="block space-y-1 text-sm">
+            <span>Buscar medicamento por nombre o SKU</span>
+            <input className={inputClass} value={recommendationSearch} onChange={e => setRecommendationSearch(e.target.value)} placeholder="Ej. CLOTRIMAZOL o FAR-031" />
+          </label>
+          <label className="block space-y-1 text-sm">
             <span>Producto recomendado en el análisis seleccionado</span>
             <select className={inputClass} value={recommendationSku}
               onChange={e => {
@@ -703,7 +735,7 @@ export default function MultiAgentPage() {
                 setPlannedUnits(rec ? String(Math.round(Number(rec.understock_units))) : "");
               }}>
               <option value="">Seleccionar medicamento</option>
-              {recommendedProducts.map(p => (
+              {filteredRecommendations.map(p => (
                 <option key={String(p.product_id)} value={String(p.product_id)}>
                   {`${p.product_name || p.product_id} · ${p.product_id} · ${p.understock_units} recomendadas`}
                 </option>
@@ -739,9 +771,14 @@ export default function MultiAgentPage() {
         </p>
 
         <form onSubmit={prepareAction} className="space-y-3">
+          <label className="block space-y-1 text-sm">
+            <span>Buscar seguimiento por nombre, SKU o estado</span>
+            <input className={inputClass} value={followupSearch} onChange={e => setFollowupSearch(e.target.value)} placeholder="Ej. FAR-031 o pendiente" />
+          </label>
           <select
             className={inputClass}
             value={followupId}
+            disabled={loading || receiptBusy || Boolean(confirmation)}
             onChange={e => {
               setFollowupId(e.target.value);
               const record = followups.find(f => String(f.id) === e.target.value);
@@ -750,12 +787,13 @@ export default function MultiAgentPage() {
                 setCatalogSearch(record.product_sku || "");
               }
               setPreview(null);
+              setActionMessage("");
             }}
           >
             <option value="">Seleccionar seguimiento</option>
 
 
-{followups.map(f => {
+{filteredFollowups.map(f => {
   const createdAt = f.created_at
     ? new Date(f.created_at)
     : null;
@@ -787,20 +825,23 @@ export default function MultiAgentPage() {
           </select>
 
           <div className="flex flex-wrap gap-2 text-xs">
-            <button type="button" className="rounded-lg border px-3 py-2 hover:bg-slate-50"
+            {selectedFollowupData?.status === "pendiente" && <button type="button" className="rounded-lg border px-3 py-2 hover:bg-slate-50"
               onClick={() => { setActionMessage("Pospón esta reposición porque el proveedor aún no entregó."); setPreview(null); }}>
               Preparar posposición
-            </button>
-            <button type="button" className="rounded-lg border px-3 py-2 hover:bg-slate-50"
+            </button>}
+            {selectedFollowupData?.status === "pospuesto" && <button type="button" className="rounded-lg border px-3 py-2 hover:bg-slate-50"
               onClick={() => { setActionMessage("Reactiva la reposición porque el proveedor confirmó su entrega."); setPreview(null); }}>
               Preparar reactivación
-            </button>
+            </button>}
+            {canManage && <button type="button" className="rounded-lg border px-3 py-2 hover:bg-slate-50" onClick={() => { setActionMessage("Descarta esta reposición porque ya no se necesita."); setPreview(null); }}>Preparar descarte</button>}
+            {selectedFollowupData && !canManage && <p className="text-slate-500">Seguimiento cerrado: no admite cambios de estado.</p>}
           </div>
           <textarea
             className={inputClass}
             rows={2}
             maxLength={1000}
             value={actionMessage}
+            disabled={!canManage || loading}
             onChange={e => {
               setActionMessage(e.target.value);
               setPreview(null);
@@ -810,7 +851,7 @@ export default function MultiAgentPage() {
 
           <button
             className={buttonClass}
-            disabled={loading || !followupId || !actionMessage.trim()}
+            disabled={loading || !canManage || !followupId || !actionMessage.trim()}
           >
             {loading ? "Procesando..." : "Preparar acción con Gemini"}
           </button>

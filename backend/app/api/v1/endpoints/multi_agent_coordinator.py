@@ -1,6 +1,7 @@
 from typing import Literal, Optional
 import re
 from app.services.agent_routing import select_agent
+from app.services.replenishment_crosscheck import build_crosscheck, render_crosscheck
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -222,6 +223,42 @@ async def multi_agent_chat(
                     "que identifique el análisis de inventario seleccionado."
                 ),
             )
+
+        # For an explicit inventory/replenishment cross-check, integrate the
+        # structured outputs directly, rather than concatenating two LLM answers.
+        text = request.message.casefold()
+        if any(word in text for word in ("reabastec", "bajo stock", "reponer", "reposici", "faltante")) and any(
+            word in text for word in ("pendiente", "seguimiento", "duplic", "pedido", "pospuesto")
+        ):
+            analysis = await db.scalar(select(StockAnalysis).where(
+                StockAnalysis.id == request.analysis_id,
+                StockAnalysis.company_id == company_id,
+            ))
+            if analysis is None:
+                raise HTTPException(404, "Análisis no encontrado")
+            if (analysis.metrics or {}).get("uses_xgboost") is False:
+                raise HTTPException(422, "Selecciona un análisis generado con XGBoost")
+            products = (await db.scalars(select(Product).where(
+                Product.company_id == company_id, Product.active.is_(True),
+            ))).all()
+            followups = (await db.scalars(select(ReplenishmentFollowup).where(
+                ReplenishmentFollowup.company_id == company_id,
+                ReplenishmentFollowup.status.in_(("pendiente", "pospuesto")),
+            ))).all()
+            rows = build_crosscheck(
+                (analysis.result or {}).get("products", []),
+                [{"id": p.id, "sku": p.sku, "stock": p.stock} for p in products],
+                [{"product_id": f.product_id, "status": f.status,
+                  "planned_units": f.planned_units, "received_units": f.received_units} for f in followups],
+            )
+            return {
+                "success": True, "selected_agent": "colaboracion",
+                "agents_used": ["inventario", "seguimiento"],
+                "response": render_crosscheck(rows),
+                "model": "coordinacion_determinista",
+                "tools_used": ["cruce_recomendaciones_y_seguimientos"],
+                "followups_consulted": len(followups),
+            }
 
         inventory_result = await chat_with_agent(
             request=AgentChatRequest(

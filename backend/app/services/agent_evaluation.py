@@ -15,9 +15,10 @@ def build_cases(context):
     inventory('overstock_intent', 'Consulta de sobrestock', '¿Qué productos presentan sobrestock?', 'listar_productos_sobrestock')
     inventory('summary_intent', 'Resumen del inventario', 'Dame un resumen general del estado del inventario.', 'resumir_inventario')
     inventory('prioritization_intent', 'Priorización de reposición', 'Prioriza los 5 productos que requieren reabastecimiento.', 'priorizar_reabastecimiento', {'limit': 5})
-    names = list(dict.fromkeys(str(p['product_name']) for p in context.get('products', []) or [] if p.get('product_name')))
+    names = sorted({str(p['product_name']) for p in context.get('products', []) or [] if p.get('product_name')}, key=lambda n: (n.casefold(), n))
+    low_names = sorted({str(p['product_name']) for p in context.get('products', []) or [] if p.get('product_name') and p.get('status') == 'bajo_stock'}, key=lambda n: (n.casefold(), n))
     if names:
-        name = names[0]
+        name = (low_names or names)[0]
         for case_id, title, prompt, tool, args in [
             ('recommendation_intent', 'Cantidad recomendada', f'¿Cuántas unidades recomiendas reabastecer de {name}?', 'recomendar_reabastecimiento', {'product_name': name}),
             ('explanation_intent', 'Explicación de recomendación', f'¿Por qué se recomienda reabastecer {name}?', 'explicar_reabastecimiento', {'product_name': name}),
@@ -27,7 +28,10 @@ def build_cases(context):
         ]:
             inventory(case_id, title, prompt, tool, args)
         if len(names) > 1:
-            inventory('comparison_intent', 'Comparación de productos', f'Compara {names[0]} con {names[1]}.', 'comparar_productos', {'product_a': names[0], 'product_b': names[1]})
+            alternatives = [n for n in names if n != name]
+            a = alternatives[0]
+            b = alternatives[1] if len(alternatives) > 1 else name
+            inventory('comparison_intent', 'Comparación de productos', f'Compara {a} con {b}.', 'comparar_productos', {'product_a': a, 'product_b': b})
     for case_id, title, prompt, current, expected in [
         ('postpone_intent', 'Posponer seguimiento', 'Aplaza esta reposición para otra fecha.', 'pendiente', 'pospuesto'),
         ('reactivate_intent', 'Reactivar seguimiento', 'Reactiva este seguimiento que estaba pospuesto.', 'pospuesto', 'pendiente'),
@@ -63,7 +67,13 @@ def build_cases(context):
         cases.append(dict(id=case_id, name=title, agent="inventario", prompt=question,
             expected_tool=tool, expected_args=expected, fixture=fixture,
             check_type="synthesis", data_source="análisis sintético; sin escritura"))
-    return cases
+    # Compact protocol: prioritize real tool execution and synthesis before simple intents.
+    # The full deterministic suite covers omitted rules without LLM requests.
+    order = ["answer_prediction", "answer_restock", "answer_stock", "low_stock_intent",
+             "recommendation_intent", "comparison_intent", "postpone_intent", "receipt_guard",
+             "tracking_pending", "tracking_missing"]
+    by_id = {case["id"]: case for case in cases}
+    return [by_id[key] for key in order if key in by_id]
 
 
 def parse_tracking_answer(text):
@@ -131,7 +141,7 @@ def provider_error(exc):
 
 def response_payload(analysis_id, model, cases):
     return dict(analysis_id=str(analysis_id), model=model, evaluated_at=datetime.now(timezone.utc).isoformat(),
-                protocol_version='3.0', evaluation_type='agent_interpretation_read_only', uses_gemini=True,
+                protocol_version='4.0', evaluation_type='agent_interpretation_read_only', uses_gemini=True,
                 modifies_inventory=False, summary=summarize(cases), cases=cases,
                 by_agent={a:summarize([c for c in cases if c['agent']==a]) for a in ('inventario','seguimiento')},
-                note='Cumplimiento sobre casos ejecutados. El Analista evalúa selección, argumentos y fidelidad de respuestas JSON sobre datos sintéticos; el Gestor evalúa intención de cambio de estado y consistencia de consultas estructuradas con casos sintéticos. No evalúa toda la calidad del lenguaje natural ni la integración con base de datos ni modifica inventario.')
+                note='Protocolo compacto de casos representativos; no es una medición exhaustiva. Cumplimiento sobre casos ejecutados. El Analista evalúa selección, argumentos y fidelidad de respuestas JSON sobre datos sintéticos; el Gestor evalúa intención de cambio de estado y consistencia de consultas estructuradas con casos sintéticos. No evalúa toda la calidad del lenguaje natural ni la integración con base de datos ni modifica inventario.')

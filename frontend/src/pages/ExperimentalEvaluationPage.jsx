@@ -993,17 +993,17 @@ function AgentLanguageEvaluationCard({ result, loading, error, onRun, onCancel }
         <div>
           <h3 className="font-semibold text-slate-800 mb-1 flex items-center gap-2">
             <Brain className="w-4 h-4 text-azure-500" />
-            Evaluación de interpretación con IA
+            Validación de interpretación y fidelidad de los agentes
           </h3>
           <p className="text-xs text-slate-500 max-w-2xl">
             Analista de inventario: selección de herramientas, argumentos y fidelidad numérica de respuestas estructuradas. Gestor de reposición:
-            interpretación de intenciones y consultas sobre datos de prueba. Usa Gemini bajo demanda; no modifica inventario.
+            interpretación de intenciones y consultas sobre datos de prueba. Protocolo compacto bajo demanda; no modifica inventario.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => onRun(false)} disabled={loading} className="btn-secondary flex items-center gap-2">
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Brain className="w-4 h-4" />}
-            {result ? 'Reevaluar todos' : 'Evaluar interpretación con IA'}
+            {result ? 'Reevaluar todos' : 'Evaluar agentes con IA'}
           </button>
           {result && !loading && summary.not_evaluated > 0 && (
             <button type="button" onClick={() => onRun(true)} className="btn-secondary">Continuar pendientes</button>
@@ -1012,7 +1012,7 @@ function AgentLanguageEvaluationCard({ result, loading, error, onRun, onCancel }
         </div>
       </div>
       {error && <div role="alert" className="mt-4 rounded-xl border border-amber-200 bg-amber-50/40 p-4 text-sm text-slate-700">{error}</div>}
-      {!result && !error && <p className="mt-4 text-sm text-slate-500">La prueba no se ejecuta automáticamente. Cada caso consume una o más solicitudes de Gemini.</p>}
+      {!result && !error && <p className="mt-4 text-sm text-slate-500">La prueba no se ejecuta automáticamente. Requiere disponibilidad del servicio de IA. Los casos no ejecutados no se consideran aprobados.</p>}
       {result && (
         <>
           <p className="mt-4 text-xs text-slate-500">Modelo: {result.model || 'No informado'} · Protocolo {result.protocol_version || '1.0'} · {summary.evaluated_cases || 0} de {summary.total_cases || 0} casos ejecutados{loading ? ' (en ejecución)' : ''}.</p>
@@ -1048,7 +1048,7 @@ function AgentLanguageEvaluationCard({ result, loading, error, onRun, onCancel }
                           <td className="py-3 pr-3 text-slate-500 break-all">
                             {item.selected_calls?.length ? item.selected_calls.map((call, idx) => <div key={idx}><p>{call.name}</p><p className="text-xs">{argsText(call.args)}</p></div>) : <p>{item.passed == null ? 'Sin ejecución' : 'Ninguna selección válida'}</p>}
                             {item.response && <p className="text-xs mt-1 whitespace-pre-wrap break-words">Respuesta: {item.response}</p>}
-                            <p className="text-xs mt-1 text-slate-500">{item.detail}</p>
+                            <p className="text-xs mt-1 text-slate-500">{item.error_category ? 'No fue posible ejecutar este caso. Puede reanudarse.' : item.detail}</p>
                           </td>
                           <td className="py-3 pr-3">{statusBadge(item)}</td>
                         </tr>
@@ -1162,7 +1162,7 @@ export default function ExperimentalEvaluationPage() {
         setAgentLanguageEvaluation(null)
         const { data } = await agentService.evaluateLanguage(metadata.id, { listOnly: true, signal: controller.signal })
         if (controller.signal.aborted) return
-        if (!Array.isArray(data.cases) || data.protocol_version !== '3.0') {
+        if (!Array.isArray(data.cases) || data.protocol_version !== '4.0') {
           throw new Error('El backend aún no tiene el protocolo actualizado de evaluación.')
         }
         current = withCases(data, data.cases)
@@ -1181,7 +1181,7 @@ export default function ExperimentalEvaluationPage() {
           current = mergeCase({ ...current, evaluated_at: data.evaluated_at }, { ...actual, evaluated_at: data.evaluated_at })
           setAgentLanguageEvaluation(current)
           if (actual.error_category) {
-            setAgentLanguageEvaluationError(`${actual.detail} Puedes continuar los pendientes cuando se resuelva el problema.`)
+            setAgentLanguageEvaluationError("Evaluación interrumpida por indisponibilidad del servicio de IA. Se conservaron los resultados obtenidos. Puedes continuar los casos pendientes.")
             break
           }
         } catch (err) {
@@ -1190,14 +1190,15 @@ export default function ExperimentalEvaluationPage() {
           const message = typeof detail === 'string' ? detail : err?.message || 'Error de comunicación con el backend.'
           current = mergeCase(current, { ...item, passed: null, error_category: 'request_failed', detail: message })
           setAgentLanguageEvaluation(current)
-          setAgentLanguageEvaluationError(`Evaluación detenida: ${message}`)
+          setAgentLanguageEvaluationError('Evaluación interrumpida. Se conservaron los resultados obtenidos. Puedes continuar los casos pendientes.')
           break
         }
       }
     } catch (err) {
       if (!controller.signal.aborted) {
         const detail = err?.response?.data?.detail
-        setAgentLanguageEvaluationError(typeof detail === 'string' ? detail : err?.message || 'No se pudo iniciar la evaluación.')
+        console.error('No se pudo iniciar la evaluación de IA', err)
+        setAgentLanguageEvaluationError('No se pudo iniciar la evaluación de IA. Verifica la disponibilidad del servicio y vuelve a intentarlo.')
       }
     } finally {
       if (languageAbortRef.current === controller) {
@@ -1209,7 +1210,7 @@ export default function ExperimentalEvaluationPage() {
 
   const cancelLanguageEvaluation = useCallback(() => {
     languageAbortRef.current?.abort()
-    setAgentLanguageEvaluationError('Evaluación detenida. Se conservaron los resultados recibidos; la consulta en curso puede haber consumido cuota.')
+    setAgentLanguageEvaluationError('Evaluación detenida. Se conservaron los resultados recibidos; la consulta en curso podría haberse ejecutado.')
   }, [])
 
   // Exporta exclusivamente los resultados ya guardados o evaluados;
