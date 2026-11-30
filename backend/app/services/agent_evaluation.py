@@ -53,6 +53,16 @@ def build_cases(context):
         cases.append(dict(id=case_id, name=title, agent='seguimiento', prompt=prompt,
                           expected_tool='consultar_seguimientos', expected_args=expected,
                           fixture={'followups': records}, data_source='casos sintéticos; no se consulta ni modifica inventario'))
+    # Fixed fixture: evaluate the real chat path, including tool execution and synthesis.
+    fixture = {"products": [{"product_id": "EVAL-ML-01", "product_name": "Medicamento Alfa Evaluacion", "status": "bajo_stock", "current_stock": 12, "target_stock": 40, "understock_units": 28, "forecast_demand_horizon": 55, "horizon_months": 1}]}
+    for case_id, title, question, tool, expected in [
+        ("answer_prediction", "Fidelidad de pronóstico", "¿Cuál es la demanda pronosticada de Medicamento Alfa Evaluacion? Devuelve solo JSON con forecast_demand_horizon.", "consultar_prediccion", {"forecast_demand_horizon": 55}),
+        ("answer_restock", "Fidelidad de recomendación", "¿Cuántas unidades recomiendas reabastecer de Medicamento Alfa Evaluacion? Devuelve solo JSON con recommended_units.", "recomendar_reabastecimiento", {"recommended_units": 28}),
+        ("answer_stock", "Fidelidad de existencias históricas", "Consulta los datos del producto Medicamento Alfa Evaluacion. Devuelve solo JSON con current_stock y target_stock.", "consultar_producto", {"current_stock": 12, "target_stock": 40}),
+    ]:
+        cases.append(dict(id=case_id, name=title, agent="inventario", prompt=question,
+            expected_tool=tool, expected_args=expected, fixture=fixture,
+            check_type="synthesis", data_source="análisis sintético; sin escritura"))
     return cases
 
 
@@ -121,7 +131,7 @@ def provider_error(exc):
 
 def response_payload(analysis_id, model, cases):
     return dict(analysis_id=str(analysis_id), model=model, evaluated_at=datetime.now(timezone.utc).isoformat(),
-                protocol_version='2.0', evaluation_type='agent_interpretation_read_only', uses_gemini=True,
+                protocol_version='3.0', evaluation_type='agent_interpretation_read_only', uses_gemini=True,
                 modifies_inventory=False, summary=summarize(cases), cases=cases,
                 by_agent={a:summarize([c for c in cases if c['agent']==a]) for a in ('inventario','seguimiento')},
-                note='Cumplimiento sobre casos ejecutados. El Analista evalúa selección y argumentos; el Gestor evalúa intención de cambio de estado y consistencia de consultas estructuradas con casos sintéticos. No evalúa la calidad completa de las respuestas ni modifica inventario.')
+                note='Cumplimiento sobre casos ejecutados. El Analista evalúa selección, argumentos y fidelidad de respuestas JSON sobre datos sintéticos; el Gestor evalúa intención de cambio de estado y consistencia de consultas estructuradas con casos sintéticos. No evalúa toda la calidad del lenguaje natural ni la integración con base de datos ni modifica inventario.')

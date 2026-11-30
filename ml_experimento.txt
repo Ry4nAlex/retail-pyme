@@ -1,0 +1,242 @@
+﻿D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\test_full_paper.py:6: from app.full_paper_experiment import run_full_paper_experiment
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\test_full_paper.py:32: result = run_full_paper_experiment(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\test_full_paper.py:35: "experiment_months": 6,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\test_full_paper.py:39: "random_search_trials": 30,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\test_full_paper.py:41: "random_search_seed": 42,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\test_full_paper.py:50: print("RANDOM SEARCH - MEJOR CONFIGURACIÓN")
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\test_full_paper.py:98: print("EXPERIMENTO FINAL ML")
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\test_full_paper.py:103: result["experiment"]["metrics"],
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\test_full_paper.py:110: print("BASELINE NAIVE")
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\test_full_paper.py:115: result["experiment"]["naive"],
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\test_full_paper.py:122: print("XGBOOST VS NAIVE")
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\test_full_paper.py:127: result["experiment"]["comparison_vs_naive"],
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\test_full_paper.py:134: print("ABLACIÓN - EXPERIMENTO FINAL")
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\test_full_paper.py:139: result["experiment"]["ablation"],
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\test_full_paper.py:146: print("BASELINE DE INVENTARIO")
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\test_full_paper.py:151: result["experiment"]
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\test_full_paper.py:153: ["baseline"],
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\test_full_paper.py:165: result["experiment"]
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\test_full_paper.py:179: result["experiment"]
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\test_full_paper.py:193: result["experiment"]
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\train_baseline.py:6: python train_baseline.py                         # usa sample/dataset_farma_con_stock.xlsx
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\train_baseline.py:7: python train_baseline.py ruta/a/mi_dataset.csv   # usa tu propio archivo
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\train_baseline.py:8: python train_baseline.py mi_dataset.xlsx --horizon 6
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:26: ABLATION_CONFIGS = {
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:178: def run_ablation_experiment(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:183: Experimento de ablación de características.
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:218: for config_name, features in ABLATION_CONFIGS.items():
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:370: def _walk_forward_evaluation(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:376: Evaluación walk-forward con ventana expansiva.
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:382: También compara XGBoost contra el baseline Naive t-1.
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:402: "walk-forward con el mínimo configurado."
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:452: # Baseline Naive t-1
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:453: naive_pred = np.clip(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:459: naive_metrics = _regression_metrics(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:461: naive_pred
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:479: "naive": naive_metrics,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:528: "naive": _summary("naive"),
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:663: def train_and_evaluate(full: pd.DataFrame, params: dict | None = None, run_walk_forward: bool = False):
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:680: walk_forward = None
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:682: if run_walk_forward:
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:683: walk_forward = _walk_forward_evaluation(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:720: # Baseline Naive t-1
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:722: naive_pred = np.clip(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:747: naive_metrics=(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:750: naive_pred
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:757: if test_metrics and naive_metrics:
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:760: float(test_metrics["r2"]) - float(naive_metrics["r2"]),
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:764: and naive_metrics.get("r2") is not None
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:769: (naive_metrics["mae"] - test_metrics["mae"])
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:770: / naive_metrics["mae"]
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:773: ) if naive_metrics.get("mae", 0) > 0 else None,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:777: (naive_metrics["rmse"] - test_metrics["rmse"])
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:778: / naive_metrics["rmse"]
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:781: ) if naive_metrics.get("rmse", 0) > 0 else None,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:785: (naive_metrics["wape"] - test_metrics["wape"])
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:786: / naive_metrics["wape"]
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:789: ) if naive_metrics.get("wape", 0) > 0 else None,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:841: "walk_forward": walk_forward,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:843: "baselines": {
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:844: "naive_t_minus_1": naive_metrics,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:847: "comparison_vs_naive": comparison,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:862: "naive": _eval_series(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:864: naive_pred
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1024: 1. Baseline histórico:
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1059: "baseline": None,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1088: # Baseline
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1089: test["baseline_demand"] = np.maximum(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1488: # Baseline
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1489: baseline_summary, baseline_monthly, baseline_details = (
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1491: "baseline_demand",
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1505: baseline_value,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1510: baseline_value is None
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1512: or baseline_value == 0
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1518: baseline_value
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1521: / baseline_value
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1529: baseline_summary["stockout_units"],
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1535: baseline_summary["stockout_events"],
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1541: baseline_summary["excess_units"],
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1547: baseline_summary[
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1557: baseline_summary[
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1567: baseline_summary[
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1581: - baseline_summary[
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1590: and baseline_summary[
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1624: "baseline":
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1637: "baseline":
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1638: baseline_summary,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1647: "baseline":
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1648: baseline_monthly,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1655: "baseline":
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1656: baseline_details,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1680: run_walk_forward=params.get(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1681: "run_walk_forward",
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1685: run_ablation = params.get("run_ablation", False)
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1686: ablation_results = (
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1687: run_ablation_experiment(full, params.get("model_params"))
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1688: if run_ablation
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1730: "ablation": ablation_results,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\forecasting.py:1744: res = run_full_analysis(df, {"horizon_months": 3,  "run_walk_forward": False})
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:12: ABLATION_CONFIGS,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:26: # seed=42 y 8 ventanas walk-forward. En la aplicación cloud
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:28: # entrenamientos cada vez que se consulta el mismo experimento.
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:65: "source": "development_random_search_30_trials_seed_42",
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:80: # 1. DESARROLLO vs EXPERIMENTO
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:83: def _split_development_experiment(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:85: experiment_months: int = 6,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:88: Separa los últimos N meses como experimento independiente.
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:92: Ene-2026 ... Jun-2026 -> experimento
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:105: if len(months) <= experiment_months:
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:108: "desarrollo y experimento."
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:111: experiment_target_months = months[-experiment_months:]
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:113: experiment_start = pd.Timestamp(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:114: experiment_target_months[0]
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:118: full["m"] < experiment_start
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:121: experiment = full[
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:122: full["m"] >= experiment_start
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:127: experiment,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:128: experiment_target_months,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:170: # 3. WALK-FORWARD SOLO SOBRE VALIDACIÓN
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:173: def _walk_forward_validation(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:358: # 4. RANDOM SEARCH
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:361: def _random_search_candidates(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:428: def _random_search_on_development(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:436: candidates = _random_search_candidates(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:447: _walk_forward_validation(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:535: # 5. COMPARACIÓN XGBOOST vs NAIVE
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:538: def _comparison_vs_naive(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:540: naive_metrics,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:547: - naive_metrics["r2"],
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:554: naive_metrics["mae"]
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:557: / naive_metrics["mae"]
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:565: naive_metrics["rmse"]
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:568: / naive_metrics["rmse"]
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:576: naive_metrics["wape"]
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:579: / naive_metrics["wape"]
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:587: # 6. ABLACIÓN SOBRE EXPERIMENTO
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:590: def _ablation_on_experiment(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:592: experiment,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:606: ABLATION_CONFIGS.items()
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:618: experiment[features]
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:625: experiment["quantity"].values,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:655: def _inventory_experiment_metrics(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:656: experiment: pd.DataFrame,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:663: sobre los meses reservados para el experimento.
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:665: Los datos reales del periodo experimental se utilizan
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:693: experiment
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:703: "El conjunto experimental está vacío."
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:707: # Predicción XGBoost del periodo experimental
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1212: baseline = _simulate(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1255: baseline_value,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1260: baseline_value is None
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1262: or baseline_value == 0
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1268: baseline_value
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1271: / baseline_value
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1279: baseline[
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1289: baseline[
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1299: baseline[
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1313: - baseline[
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1322: and baseline[
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1372: "baseline":
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1373: baseline,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1394: experiment_months=6,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1427: # DATASET COMPLETO / DESARROLLO / EXPERIMENTO
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1434: experiment_start = pd.Timestamp(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1435: months[-experiment_months]
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1439: raw["m"] < experiment_start
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1443: raw["m"] >= experiment_start
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1447: series["m"] < experiment_start
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1451: series["m"] >= experiment_start
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1455: full["m"] < experiment_start
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1459: full["m"] >= experiment_start
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1779: "experiment": {
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1822: def run_full_paper_experiment(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1829: experiment_months = int(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1831: "experiment_months",
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1843: random_search_trials = int(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1845: "random_search_trials",
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1850: random_search_seed = int(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1852: "random_search_seed",
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1870: # Desarrollo / experimento
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1873: development, experiment, experiment_months_list = (
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1874: _split_development_experiment(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1876: experiment_months=
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1877: experiment_months,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1886: experiment_months=
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1887: experiment_months,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1896: # Por defecto se reutiliza el resultado del Random Search
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1900: # params["recompute_random_search"] = True
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1902: recompute_random_search = bool(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1903: params.get("recompute_random_search", False)
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1906: if recompute_random_search:
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1907: search = _random_search_on_development(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1909: n_trials=random_search_trials,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1910: seed=random_search_seed,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1923: _walk_forward_validation(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1955: # EXPERIMENTO INDEPENDIENTE
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1958: experiment_pred = np.clip(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1960: experiment[FEATURES]
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1966: experiment_metrics = (
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1968: experiment[
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1971: experiment_pred,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1976: # Baseline Naive
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1979: naive_pred = np.clip(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1980: experiment[
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1987: naive_metrics = (
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1989: experiment[
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:1992: naive_pred,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:2019: ablation = (
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:2020: _ablation_on_experiment(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:2022: experiment,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:2029: # SOLO sobre los 6 meses experimentales
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:2032: inventory_experiment = (
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:2033: _inventory_experiment_metrics(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:2034: experiment,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:2048: "experiment_months":
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:2050: "experiment"
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:2056: "experiment_isolated":
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:2059: "experiment_evaluation_mode":
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:2078: "experiment": {
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:2080: _period(experiment),
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:2084: experiment_months_list
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:2089: len(experiment)
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:2093: experiment_metrics,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:2095: "naive":
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:2096: naive_metrics,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:2098: "comparison_vs_naive":
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:2099: _comparison_vs_naive(
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:2100: experiment_metrics,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:2101: naive_metrics,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:2106: experiment,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:2107: experiment_pred,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:2110: "ablation":
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:2111: ablation,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\full_paper_experiment.py:2114: inventory_experiment,
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\main.py:22: from app.full_paper_experiment import run_full_paper_experiment
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\main.py:83: if p.get("run_full_paper_experiment", False):
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\main.py:85: result["metrics"]["full_paper"] = (run_full_paper_experiment(df,p,))
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\test_backtest_sensitivity.py:35: "baseline": {
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\test_backtest_sensitivity.py:37: b["baseline"]["stockout_units"],
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\test_backtest_sensitivity.py:40: b["baseline"]["stockout_events"],
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\test_backtest_sensitivity.py:43: b["baseline"]["service_level_pct"],
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\test_backtest_sensitivity.py:46: b["baseline"]["excess_units"],
+D:\PortafolioUPC\Ultimo ciclo\Taller de proyecto 2\Sistema\TESIS 2 PROYECTO\TESIS 2 PROYECTO\retail-pyme-v2 (1)\retail-pyme-v2\ml-service\app\test_backtest_sensitivity.py:49: b["baseline"][

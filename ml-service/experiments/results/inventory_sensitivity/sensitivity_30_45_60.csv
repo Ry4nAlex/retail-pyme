@@ -1,0 +1,4 @@
+target_coverage_days,service_level_pct,stockout_units,stockout_events,excess_units,overstock_units_75d,overstock_events_75d,total_reorder_units,avg_month_end_inventory_units
+30,94.37,7352.81,1439,6734.88,0.0,0,109264.65,748.32
+45,100.0,3.36,1,10102.43,12.31,5,115936.67,7150.24
+60,100.0,0.0,0,13469.74,1119.2,177,116069.63,14368.35

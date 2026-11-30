@@ -883,6 +883,7 @@ La decisión final corresponde al usuario.
         analysis_context: Optional[dict] = None,
         return_trace: bool = False,
         history: Optional[list[dict]] = None,
+        evaluation_json: bool = False,
     ):
         """
         Procesa una consulta utilizando herramientas controladas
@@ -1096,6 +1097,8 @@ La decisión final corresponde al usuario.
             "truncados o contienen un error, indícalo. No afirmes haber "
             "modificado el inventario. Responde en texto plano y de forma clara."
         )
+        if evaluation_json:
+            answer_prompt += "\nPara esta prueba estructurada, devuelve exclusivamente el objeto JSON solicitado, sin texto adicional."
         synthesis = self._generate_with_retry(
             contents=[types.Content(
                 role="user", parts=[types.Part.from_text(text=answer_prompt)]

@@ -505,6 +505,26 @@ async def evaluate_agent(
             "detail": "No se encontró automáticamente un nombre ambiguo en este análisis.",
         })
 
+    from app.services.agent_routing import select_agent
+    from app.services.replenishment_policy import can_transition
+    for idx, (question, expected) in enumerate([
+        ("¿Qué productos tienen bajo stock?", "inventario"),
+        ("¿Qué reposiciones están pendientes?", "seguimiento"),
+        ("Compara stock y seguimientos pendientes", "colaboracion"),
+        ("Posponer esta reposición", "seguimiento"),
+        ("Confirma recepción", "seguimiento"),
+    ]):
+        actual = select_agent(question, "automatico")
+        add_case(f"routing_{idx}", f"Coordinador: {question}", actual == expected, f"Esperado: {expected}; obtenido: {actual}")
+    for idx, (current, target, expected) in enumerate([
+        ("pendiente", "pospuesto", True), ("pospuesto", "pendiente", True),
+        ("pendiente", "descartado", True), ("pospuesto", "descartado", True),
+        ("recibido", "pendiente", False), ("descartado", "pendiente", False),
+        ("pendiente", "recibido", False),
+    ]):
+        actual = can_transition(current, target)
+        add_case(f"transition_{idx}", f"Gestor: {current} → {target}", actual == expected, f"Esperado: {expected}; obtenido: {actual}")
+
     applicable = [case for case in cases if case["passed"] is not None]
     passed = sum(1 for case in applicable if case["passed"])
     failed = sum(1 for case in applicable if not case["passed"])
@@ -557,7 +577,18 @@ async def evaluate_agent_language(
             continue
         item = pending(case)
         try:
-            if case["agent"] == "inventario":
+            if case.get("check_type") == "synthesis":
+                response = await asyncio.to_thread(agent.chat, message=case["prompt"], analysis_context=case["fixture"], return_trace=True, evaluation_json=True)
+                item["response"] = response["response"]
+                item["selected_tools"] = response["tool_trace"]
+                try:
+                    args = parse_tracking_answer(response["response"])
+                except (ValueError, TypeError):
+                    item.update(passed=False, detail="La síntesis no contiene el JSON solicitado.")
+                else:
+                    calls = [{"name": name, "args": args} for name in response["tool_trace"]]
+                    item.update(selected_calls=calls, passed=matches_tool(case, calls))
+            elif case["agent"] == "inventario":
                 calls = await asyncio.to_thread(agent.select_tool_for_evaluation, case["prompt"])
                 item.update(selected_calls=calls, selected_tools=[c["name"] for c in calls],
                             passed=matches_tool(case, calls))

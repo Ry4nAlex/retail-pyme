@@ -1,0 +1,79 @@
+{
+  "selection_protocol": {
+    "n_trials": 30,
+    "seed": 42,
+    "criterion_primary": "mean WAPE on walk-forward over TRAIN only",
+    "criterion_secondary": "mean RMSE",
+    "min_train_months": 24,
+    "n_train_months": 36,
+    "n_test_months": 9,
+    "test_used_during_selection": false
+  },
+  "best_params": {
+    "n_estimators": 200,
+    "max_depth": 4,
+    "learning_rate": 0.05,
+    "min_child_weight": 3,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "reg_alpha": 0.0,
+    "reg_lambda": 5.0,
+    "objective": "reg:squarederror",
+    "random_state": 42,
+    "n_jobs": 2
+  },
+  "best_walk_forward": {
+    "r2_mean": 0.7901,
+    "r2_std": 0.0219,
+    "mae_mean": 4.5997,
+    "mae_std": 0.1727,
+    "rmse_mean": 5.967,
+    "rmse_std": 0.2517,
+    "wape_mean": 10.3967,
+    "wape_std": 0.4192
+  },
+  "final_test_once": {
+    "mae": 4.583,
+    "rmse": 5.907,
+    "mape": 10.37,
+    "r2": 0.8062,
+    "wape": 10.11,
+    "bias_pct": -0.88,
+    "forecast_accuracy_pct": 89.89
+  },
+  "current_params_reference": {
+    "n_estimators": 300,
+    "max_depth": 3,
+    "learning_rate": 0.03,
+    "min_child_weight": 3,
+    "subsample": 0.8,
+    "colsample_bytree": 0.9,
+    "reg_alpha": 0.0,
+    "reg_lambda": 3.0,
+    "objective": "reg:squarederror",
+    "random_state": 42,
+    "n_jobs": 2
+  },
+  "current_walk_forward_reference": {
+    "rank": 6,
+    "trial": 1,
+    "label": "CURRENT",
+    "n_estimators": 300,
+    "max_depth": 3,
+    "learning_rate": 0.03,
+    "min_child_weight": 3,
+    "subsample": 0.8,
+    "colsample_bytree": 0.9,
+    "reg_alpha": 0.0,
+    "reg_lambda": 3.0,
+    "n_folds": 12,
+    "r2_mean": 0.7901,
+    "r2_std": 0.0228,
+    "mae_mean": 4.6074,
+    "mae_std": 0.1846,
+    "rmse_mean": 5.9668,
+    "rmse_std": 0.2731,
+    "wape_mean": 10.4142,
+    "wape_std": 0.4449
+  }
+}

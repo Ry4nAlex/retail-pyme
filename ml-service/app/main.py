@@ -1,5 +1,5 @@
 """
-Microservicio de Machine Learning — RetailPyme
+Microservicio de Machine Learning — FarmaStock AI
 Modelo: XGBoost (pronóstico de demanda mensual + detección de sobre-stock)
 
 Corre por separado del backend principal (puerto 8001 por defecto).
@@ -29,7 +29,7 @@ os.makedirs(MODELS_DIR, exist_ok=True)
 MAIN_BACKEND_URL = os.getenv("MAIN_BACKEND_URL", "http://localhost:8000")
 
 app = FastAPI(
-    title="RetailPyme ML Service",
+    title="FarmaStock AI ML Service",
     description="Microservicio XGBoost para pronóstico de demanda y detección de sobre-stock",
     version="1.0.0",
 )
@@ -88,6 +88,36 @@ async def analyze(
     except Exception as e:
         raise HTTPException(500, f"Error en el análisis: {e}")
     return result
+
+
+@app.post("/evaluate-experiment")
+async def evaluate_experiment_only(
+    file: UploadFile = File(...),
+    params: str = Form("{}"),
+):
+    """Recalcula solo la evaluación experimental, sin ingesta ni cambios de inventario.
+
+    Recibe datos históricos en CSV/Excel y devuelve un resultado en memoria.
+    No guarda resultados, no llama a Gemini y no ejecuta run_full_analysis.
+    """
+    content = await file.read()
+    df = _read_upload(content, file.filename)
+    try:
+        p = json.loads(params) if params else {}
+    except json.JSONDecodeError:
+        raise HTTPException(400, "params no es un JSON válido")
+    if not isinstance(p, dict):
+        raise HTTPException(400, "params debe contener un objeto JSON")
+    try:
+        experiment = run_full_paper_experiment(df, p)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    except Exception as exc:
+        # No revelar detalles internos en el error HTTP.
+        import logging
+        logging.exception("Falló la reevaluación experimental")
+        raise HTTPException(500, "No se pudo completar la reevaluación experimental") from exc
+    return {"ok": True, "full_paper": experiment, "saved": False}
 
 
 @app.post("/train", response_model=TrainResult)

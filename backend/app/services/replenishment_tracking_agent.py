@@ -1,3 +1,4 @@
+from app.services.replenishment_policy import TRANSITIONS
 
 import asyncio
 import json
@@ -172,12 +173,7 @@ class ReplenishmentTrackingAgent:
         except ValueError as exc:
             return {"success": False, "detail": str(exc)}
         target = decision["status"]
-        transitions = {
-            "pendiente": {"pospuesto", "descartado"},
-            "pospuesto": {"pendiente", "descartado"},
-            "descartado": set(),
-            "recibido": set(),
-        }
+        transitions = TRANSITIONS
         if target == "ninguna":
             return {
                 "success": True,

@@ -60,6 +60,7 @@ export default function MultiAgentPage() {
   const [followupId, setFollowupId] = useState("");
 
   const [agent, setAgent] = useState("automatico");
+  const [queryScope, setQueryScope] = useState(incomingSku ? "catalogo" : "general");
   const [message, setMessage] = useState(
     incomingSku && incomingIntent === "consultar"
       ? `Explica las recomendaciones del análisis para el SKU ${incomingSku}, distinguiendo el pronóstico histórico del stock vigente.`
@@ -364,11 +365,13 @@ export default function MultiAgentPage() {
     const question = message.trim();
     if (!question || loading) return;
 
-    if (agent === "colaboracion" && !analysisId && !selectedCatalogId && !followupId) {
+    if (agent === "colaboracion" && !analysisId && !(queryScope === "catalogo" && selectedCatalogId) && !(queryScope === "seguimiento" && followupId)) {
       toast.error("Selecciona un análisis, medicamento o seguimiento para la colaboración");
       return;
     }
 
+    if (queryScope === "catalogo" && !selectedCatalogId) return toast.error("Selecciona un medicamento del catálogo");
+    if (queryScope === "seguimiento" && !followupId) return toast.error("Selecciona un seguimiento");
     setMessages(prev => [
       ...prev,
       { role: "user", text: question },
@@ -381,8 +384,8 @@ export default function MultiAgentPage() {
         message: question,
         agent,
         analysis_id: analysisId || null,
-        product_id: selectedCatalogId || null,
-        followup_id: followupId || null,
+        product_id: queryScope === "catalogo" ? selectedCatalogId || null : null,
+        followup_id: queryScope === "seguimiento" ? followupId || null : null,
         history: messages.slice(-10).map(item => ({
           role: item.role,
           content: item.text.slice(0, 1500),
@@ -511,7 +514,30 @@ export default function MultiAgentPage() {
         <h2 className="font-semibold text-blue-950">Asistente único · Consulta → Decisión → Seguimiento → Recepción</h2>
         <p>El módulo <Link className="underline font-semibold" to="/ml/stock-analysis">Análisis y reabastecimiento</Link> muestra los pronósticos XGBoost. Aquí se toma la decisión y se registra su seguimiento. Para un producto nuevo también puedes usar sus límites de stock.</p>
         <p><strong>Orden:</strong> elige producto y origen de la recomendación → consulta a los agentes → acepta una reposición → gestiona el seguimiento → confirma recepción. Las operaciones requieren confirmación.</p>
-        {incomingSku && <p className="font-semibold text-blue-900">Contexto recibido de Análisis y reabastecimiento: SKU {incomingSku}. {incomingIntent === "planificar" ? "Revisa la sección 2 para aceptar la recomendación." : "Consulta al asistente en la sección 3."}</p>}
+        {incomingSku && <p className="font-semibold text-blue-900">Contexto recibido de Análisis y reabastecimiento: SKU {incomingSku}. {incomingIntent === "planificar" ? "Revisa la sección 3 para aceptar la recomendación." : "Consulta al asistente en la sección 2."}</p>}
+      </section>
+      <section className="rounded-xl border bg-white p-5 space-y-2">
+        <h2 className="font-semibold">Origen del pronóstico histórico (opcional)</h2>
+          <label className="space-y-1 text-sm">
+            <span>Análisis de inventario</span>
+            <select
+              className={inputClass}
+              value={analysisId}
+              onChange={e => {
+                setAnalysisId(e.target.value);
+                setMessages([]);
+              }}
+            >
+              <option value="">Sin análisis seleccionado</option>
+
+{analyses.map(a => (
+  <option key={a.id} value={a.id}>
+    {getAnalysisLabel(a)}
+  </option>
+))}
+
+            </select>
+          </label>
       </section>
       <section className="rounded-xl border bg-white p-5 space-y-4">
         <h2 className="font-semibold text-slate-900">1. Medicamento del catálogo · Sin historial XGBoost</h2>
@@ -573,50 +599,8 @@ export default function MultiAgentPage() {
       </section>
 
       <section className="rounded-xl border bg-white p-5 space-y-4">
-        <h2 className="font-semibold text-slate-900">2. Recomendación XGBoost · Con análisis histórico</h2>
-        <p className="text-sm text-slate-600">
-          Si llegaste desde Análisis y reabastecimiento, el análisis y medicamento ya vienen seleccionados.
-          La cantidad proviene de un análisis histórico de XGBoost. Antes de registrar se consulta el stock vigente de Productos y se muestra una confirmación. La decisión final corresponde al usuario.
-          No hace falta crear ni cargar un dataset nuevo para hacer seguimiento de un análisis existente.
-        </p>
-        <form onSubmit={createFollowupFromAnalysis} className="space-y-3">
-          <label className="block space-y-1 text-sm">
-            <span>Producto recomendado en el análisis seleccionado</span>
-            <select className={inputClass} value={recommendationSku}
-              onChange={e => {
-                setRecommendationSku(e.target.value);
-                const rec = recommendedProducts.find(p => String(p.product_id) === e.target.value);
-                setPlannedUnits(rec ? String(Math.round(Number(rec.understock_units))) : "");
-              }}>
-              <option value="">Seleccionar medicamento</option>
-              {recommendedProducts.map(p => (
-                <option key={String(p.product_id)} value={String(p.product_id)}>
-                  {`${p.product_name || p.product_id} · ${p.product_id} · ${p.understock_units} recomendadas`}
-                </option>
-              ))}
-            </select>
-          </label>
-          {!recommendationLoading && analysisId && recommendedProducts.length === 0 && (
-            <p className="text-sm text-amber-700">
-              El análisis seleccionado no contiene productos con recomendación positiva de reposición.
-              Puedes seleccionar otro análisis o utilizar la opción de regla de stock del catálogo sin cargar un dataset.
-            </p>
-          )}
-          <label className="block space-y-1 text-sm">
-            <span>Unidades que se planifica reponer</span>
-            <input className={inputClass} type="number" min="1" step="1"
-              value={plannedUnits} onChange={e => setPlannedUnits(e.target.value)} />
-          </label>
-          <button type="submit" className={buttonClass}
-            disabled={loading || recommendationLoading || !recommendationSku}>
-            Registrar seguimiento pendiente
-          </button>
-        </form>
-      </section>
-
-      <section className="rounded-xl border bg-white p-5 space-y-4">
         <h2 className="font-semibold text-slate-900">
-          3. Consultar al asistente único (agente 1, agente 2 o ambos)
+          2. Consultar al asistente único (agente 1, agente 2 o ambos)
         </h2>
 
         <div className="grid gap-3 md:grid-cols-2">
@@ -635,35 +619,20 @@ export default function MultiAgentPage() {
           </label>
 
           <label className="space-y-1 text-sm">
-            <span>Análisis de inventario</span>
-            <select
-              className={inputClass}
-              value={analysisId}
-              onChange={e => {
-                setAnalysisId(e.target.value);
-                setMessages([]);
-              }}
-            >
-              <option value="">Sin análisis seleccionado</option>
-
-{analyses.map(a => (
-  <option key={a.id} value={a.id}>
-    {getAnalysisLabel(a)}
-  </option>
-))}
-
+            <span>Contexto de consulta</span>
+            <select className={inputClass} value={queryScope} onChange={e => { setQueryScope(e.target.value); setMessages([]); }}>
+              <option value="general">General / análisis histórico (sin selección arrastrada)</option>
+              <option value="catalogo">Medicamento seleccionado del catálogo</option>
+              <option value="seguimiento">Seguimiento seleccionado</option>
             </select>
           </label>
         </div>
 
-        <p className="text-xs text-slate-600">
-          {selectedCatalogId
-            ? "Consulta vinculada al producto seleccionado en «Del agente 1 al agente 2». Se usa su stock actual de Productos."
-            : followupId
-              ? "Consulta vinculada al producto del seguimiento seleccionado."
-              : "Para consultar el stock vigente de un medicamento concreto, selecciónalo en el buscador inferior o escribe su SKU exacto."}
-          {analysisId ? " Los análisis históricos conservan el stock registrado en su fecha; el catálogo proporciona las existencias actuales." : ""}
-        </p>
+        <p className="text-xs text-slate-600">El contexto seleccionado determina qué identificadores se envían. El análisis es histórico; el catálogo contiene existencias vigentes.</p>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className={buttonClass} disabled={loading} onClick={() => {setMessages([]); setMessage(""); setQueryScope("general");}}>Nueva consulta</button>
+          {[["¿Qué productos tienen bajo stock?", "inventario"], ["¿Qué reposiciones están pendientes?", "seguimiento"], ["Compara las recomendaciones de stock con los seguimientos pendientes", "colaboracion"]].map(([q, mode]) => <button key={mode} type="button" className="rounded border px-3 py-2 text-sm" onClick={() => {setQueryScope("general"); setMessages([]); setAgent(mode); setMessage(q);}}>{mode === "inventario" ? "Bajo stock" : mode === "seguimiento" ? "Pendientes" : "Colaboración"}</button>)}
+        </div>
 
         <div className="min-h-48 max-h-96 space-y-3 overflow-y-auto rounded-lg bg-slate-50 p-4">
           {messages.length === 0 && (
@@ -713,6 +682,48 @@ export default function MultiAgentPage() {
           />
           <button className={buttonClass} disabled={loading || !message.trim()}>
             {loading ? "Procesando..." : "Enviar consulta"}
+          </button>
+        </form>
+      </section>
+
+      <section className="rounded-xl border bg-white p-5 space-y-4">
+        <h2 className="font-semibold text-slate-900">3. Recomendación XGBoost · Con análisis histórico</h2>
+        <p className="text-sm text-slate-600">
+          Si llegaste desde Análisis y reabastecimiento, el análisis y medicamento ya vienen seleccionados.
+          La cantidad proviene de un análisis histórico de XGBoost. Antes de registrar se consulta el stock vigente de Productos y se muestra una confirmación. La decisión final corresponde al usuario.
+          No hace falta crear ni cargar un dataset nuevo para hacer seguimiento de un análisis existente.
+        </p>
+        <form onSubmit={createFollowupFromAnalysis} className="space-y-3">
+          <label className="block space-y-1 text-sm">
+            <span>Producto recomendado en el análisis seleccionado</span>
+            <select className={inputClass} value={recommendationSku}
+              onChange={e => {
+                setRecommendationSku(e.target.value);
+                const rec = recommendedProducts.find(p => String(p.product_id) === e.target.value);
+                setPlannedUnits(rec ? String(Math.round(Number(rec.understock_units))) : "");
+              }}>
+              <option value="">Seleccionar medicamento</option>
+              {recommendedProducts.map(p => (
+                <option key={String(p.product_id)} value={String(p.product_id)}>
+                  {`${p.product_name || p.product_id} · ${p.product_id} · ${p.understock_units} recomendadas`}
+                </option>
+              ))}
+            </select>
+          </label>
+          {!recommendationLoading && analysisId && recommendedProducts.length === 0 && (
+            <p className="text-sm text-amber-700">
+              El análisis seleccionado no contiene productos con recomendación positiva de reposición.
+              Puedes seleccionar otro análisis o utilizar la opción de regla de stock del catálogo sin cargar un dataset.
+            </p>
+          )}
+          <label className="block space-y-1 text-sm">
+            <span>Unidades que se planifica reponer</span>
+            <input className={inputClass} type="number" min="1" step="1"
+              value={plannedUnits} onChange={e => setPlannedUnits(e.target.value)} />
+          </label>
+          <button type="submit" className={buttonClass}
+            disabled={loading || recommendationLoading || !recommendationSku}>
+            Registrar seguimiento pendiente
           </button>
         </form>
       </section>

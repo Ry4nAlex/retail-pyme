@@ -1,3 +1,4 @@
+from app.services.replenishment_policy import TRANSITIONS
 
 from datetime import datetime
 from typing import Optional
@@ -143,7 +144,7 @@ async def create_followup(
                 Product.id == data.product_id,
                 Product.company_id == company_id,
                 Product.active.is_(True),
-            )
+            ).with_for_update()
         )
     ).scalar_one_or_none()
 
@@ -177,6 +178,14 @@ async def create_followup(
             409,
             "Ya existe un seguimiento para este producto y análisis",
         )
+
+    open_followup = await db.scalar(select(ReplenishmentFollowup.id).where(
+        ReplenishmentFollowup.company_id == company_id,
+        ReplenishmentFollowup.product_id == product.id,
+        ReplenishmentFollowup.status.in_(["pendiente", "pospuesto"]),
+    ).limit(1))
+    if open_followup is not None:
+        raise HTTPException(409, "Ya existe una reposición abierta para este producto")
 
     products = (analysis.result or {}).get("products", [])
 
@@ -272,12 +281,7 @@ async def update_followup_status(
             detail="Seguimiento no encontrado",
         )
 
-    allowed_transitions = {
-        "pendiente": {"pospuesto", "descartado"},
-        "pospuesto": {"pendiente", "descartado"},
-        "descartado": set(),
-        "recibido": set(),
-    }
+    allowed_transitions = TRANSITIONS
 
     allowed = allowed_transitions.get(followup.status, set())
 
@@ -541,12 +545,7 @@ async def confirm_tracking_action(
             ),
         )
 
-    allowed_transitions = {
-        "pendiente": {"pospuesto", "descartado"},
-        "pospuesto": {"pendiente", "descartado"},
-        "descartado": set(),
-        "recibido": set(),
-    }
+    allowed_transitions = TRANSITIONS
 
     allowed = allowed_transitions.get(
         followup.status, set()

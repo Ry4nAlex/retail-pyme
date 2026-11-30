@@ -902,7 +902,7 @@ function AgentEvaluationCard({ result, loading, error, onRun }) {
         <div>
           <h3 className="font-semibold text-slate-800 mb-1 flex items-center gap-2">
             <Brain className="w-4 h-4 text-azure-500" />
-            Evaluación de herramientas del Analista de inventario
+            Evaluación determinista de agentes y coordinador
           </h3>
           <p className="text-xs text-slate-500">
             Verificación reproducible de las herramientas controladas del agente
@@ -996,7 +996,7 @@ function AgentLanguageEvaluationCard({ result, loading, error, onRun, onCancel }
             Evaluación de interpretación con IA
           </h3>
           <p className="text-xs text-slate-500 max-w-2xl">
-            Analista de inventario: selección de herramientas y argumentos. Gestor de reposición:
+            Analista de inventario: selección de herramientas, argumentos y fidelidad numérica de respuestas estructuradas. Gestor de reposición:
             interpretación de intenciones y consultas sobre datos de prueba. Usa Gemini bajo demanda; no modifica inventario.
           </p>
         </div>
@@ -1012,7 +1012,7 @@ function AgentLanguageEvaluationCard({ result, loading, error, onRun, onCancel }
         </div>
       </div>
       {error && <div role="alert" className="mt-4 rounded-xl border border-amber-200 bg-amber-50/40 p-4 text-sm text-slate-700">{error}</div>}
-      {!result && !error && <p className="mt-4 text-sm text-slate-500">La prueba no se ejecuta automáticamente. Cada caso enviado consume una solicitud de Gemini.</p>}
+      {!result && !error && <p className="mt-4 text-sm text-slate-500">La prueba no se ejecuta automáticamente. Cada caso consume una o más solicitudes de Gemini.</p>}
       {result && (
         <>
           <p className="mt-4 text-xs text-slate-500">Modelo: {result.model || 'No informado'} · Protocolo {result.protocol_version || '1.0'} · {summary.evaluated_cases || 0} de {summary.total_cases || 0} casos ejecutados{loading ? ' (en ejecución)' : ''}.</p>
@@ -1044,7 +1044,7 @@ function AgentLanguageEvaluationCard({ result, loading, error, onRun, onCancel }
                       {group.map(item => (
                         <tr key={item.id} className="border-b border-slate-100 align-top">
                           <td className="py-3 pr-3 text-slate-700"><p className="font-medium">{item.name}</p><p className="text-xs text-slate-500 mt-1">{item.prompt}</p></td>
-                          <td className="py-3 pr-3 text-slate-500 break-all"><p>{item.expected_tool || '—'}</p><p className="text-xs">{argsText(item.expected_args)}</p></td>
+                          <td className="py-3 pr-3 text-slate-500 break-all"><p>{item.expected_tool || '—'}</p>{item.check_type === "synthesis" && <p className="text-xs">Síntesis de respuesta</p>}<p className="text-xs">{argsText(item.expected_args)}</p></td>
                           <td className="py-3 pr-3 text-slate-500 break-all">
                             {item.selected_calls?.length ? item.selected_calls.map((call, idx) => <div key={idx}><p>{call.name}</p><p className="text-xs">{argsText(call.args)}</p></div>) : <p>{item.passed == null ? 'Sin ejecución' : 'Ninguna selección válida'}</p>}
                             {item.response && <p className="text-xs mt-1 whitespace-pre-wrap break-words">Respuesta: {item.response}</p>}
@@ -1162,7 +1162,7 @@ export default function ExperimentalEvaluationPage() {
         setAgentLanguageEvaluation(null)
         const { data } = await agentService.evaluateLanguage(metadata.id, { listOnly: true, signal: controller.signal })
         if (controller.signal.aborted) return
-        if (!Array.isArray(data.cases) || data.protocol_version !== '2.0') {
+        if (!Array.isArray(data.cases) || data.protocol_version !== '3.0') {
           throw new Error('El backend aún no tiene el protocolo actualizado de evaluación.')
         }
         current = withCases(data, data.cases)
