@@ -210,6 +210,7 @@ class AgentEvaluationRequest(BaseModel):
     analysis_id: UUID
     case_id: Optional[str] = None
     list_only: bool = False
+    run_id: Optional[UUID] = None
 
 
 @router.post("/evaluate")
@@ -568,6 +569,30 @@ async def evaluate_agent(
             "Gemini se realiza por separado."
         ),
     }
+async def _persist_language_run(db, request, user, model, cases, *, start=False):
+    if request.run_id is None:
+        return
+    analysis = (await db.execute(select(StockAnalysis).where(
+        StockAnalysis.id == request.analysis_id,
+        StockAnalysis.company_id == user["company_id"],
+    ).with_for_update().execution_options(populate_existing=True))).scalar_one_or_none()
+    if analysis is None:
+        raise HTTPException(404, "Análisis no encontrado")
+    metrics = dict(analysis.metrics or {})
+    key = "agent_language_evaluation"
+    if start:
+        merged = cases
+    else:
+        previous = metrics.get(key) or {}
+        if previous.get("run_id") != str(request.run_id) or previous.get("model") != model or previous.get("protocol_version") != "4.0":
+            raise HTTPException(409, "La evaluación cambió. Recarga la página para consultar la ejecución vigente.")
+        updates = {c["id"]: c for c in cases}
+        merged = [updates.get(c["id"], c) for c in previous["cases"]]
+    metrics[key] = {**response_payload(request.analysis_id, model, merged), "run_id": str(request.run_id)}
+    analysis.metrics = metrics
+    await db.commit()
+
+
 @router.post("/evaluate-language")
 async def evaluate_agent_language(
     request: AgentEvaluationRequest,
@@ -582,7 +607,9 @@ async def evaluate_agent_language(
     def pending(case, detail="Pendiente de evaluación."):
         return {**case, "selected_tools": [], "selected_calls": [], "passed": None, "detail": detail}
     if request.list_only:
-        return response_payload(request.analysis_id, agent.model, [pending(c) for c in cases])
+        initial = [pending(c) for c in cases]
+        await _persist_language_run(db, request, current_user, agent.model, initial, start=True)
+        return response_payload(request.analysis_id, agent.model, initial)
     if request.case_id:
         cases = [c for c in cases if c["id"] == request.case_id]
         if not cases:
@@ -642,6 +669,7 @@ async def evaluate_agent_language(
             item.update(error_category=category, detail=detail)
             blocked = True
         results.append(item)
+    await _persist_language_run(db, request, current_user, agent.model, results)
     return response_payload(request.analysis_id, agent.model, results)
 
 @router.post("/chat", response_model=AgentChatResponse)

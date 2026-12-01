@@ -124,6 +124,36 @@ async def list_products(
     }
 
 
+@router.get("/{product_id}/movements")
+async def list_product_movements(
+    product_id: UUID,
+    page: int = Query(1, ge=1),
+    size: int = Query(25, ge=1, le=100),
+    db: AsyncSession = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    cid = current_user["company_id"]
+    product = (await db.execute(select(Product.id).where(
+        Product.id == product_id, Product.company_id == cid
+    ))).scalar_one_or_none()
+    if product is None:
+        raise HTTPException(404, "Producto no encontrado")
+    q = select(InventoryMovement).where(
+        InventoryMovement.company_id == cid,
+        InventoryMovement.product_id == product_id,
+    )
+    total = (await db.execute(select(func.count()).select_from(q.subquery()))).scalar_one()
+    rows = (await db.execute(q.order_by(InventoryMovement.created_at.desc(), InventoryMovement.id.desc())
+        .offset((page - 1) * size).limit(size))).scalars().all()
+    return {"total": total, "page": page, "size": size, "items": [
+        {"id": str(m.id), "type": m.type, "quantity": m.quantity,
+         "stock_before": m.stock_before, "stock_after": m.stock_after,
+         "reference": m.reference, "reason": m.reason,
+         "created_at": m.created_at.isoformat() + "Z" if m.created_at else None}
+        for m in rows
+    ]}
+
+
 @router.get("/{product_id}", response_model=ProductResponse)
 async def get_product(
     product_id: UUID,

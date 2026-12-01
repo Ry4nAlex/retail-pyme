@@ -66,6 +66,7 @@ export const productsService = {
   create: (d) => api.post("/products/", d),
   update: (id, d) => api.put(`/products/${id}`, d),
   delete: (id) => api.delete(`/products/${id}`),
+  movements: (id, page = 1) => api.get(`/products/${id}/movements`, { params: { page, size: 25 } }),
   adjustStock: (id, d) => api.post(`/products/${id}/adjust-stock`, d),
   importFile: (formData) =>
     api.post("/products/import", formData, {
@@ -151,6 +152,7 @@ export const agentService = {
       analysis_id: analysisId,
       case_id: options.caseId ?? null,
       list_only: options.listOnly ?? false,
+      run_id: options.runId ?? null,
     }, {
       signal: options.signal,
       timeout: 90000

@@ -1059,7 +1059,7 @@ function AgentLanguageEvaluationCard({ result, loading, error, onRun, onCancel }
               </section>
             )
           })}
-          <p className="mt-4 text-xs text-slate-500">{result.note} Exporta la evidencia JSON antes de recargar la página; los resultados de IA se mantienen en esta vista.</p>
+          <p className="mt-4 text-xs text-slate-500">{result.note} Los resultados confirmados por el servidor se guardan por análisis. Reevaluar todos inicia una nueva ejecución y reemplaza la anterior; exporta el JSON si deseas conservarla.</p>
         </>
       )}
     </div>
@@ -1114,6 +1114,10 @@ export default function ExperimentalEvaluationPage() {
       }
 
       setEvaluation(storedEvaluation)
+      const saved = detail?.metrics?.agent_language_evaluation
+      if (saved?.protocol_version === '4.0' && saved.run_id && String(saved.analysis_id) === String(detail.id || selected.id) && Array.isArray(saved.cases)) {
+        setAgentLanguageEvaluation(withCases(saved, saved.cases))
+      }
       setMetadata({
         id: detail.id || selected.id,
         sourceFilename: detail.source_filename || selected.source_filename,
@@ -1160,19 +1164,20 @@ export default function ExperimentalEvaluationPage() {
         ? agentLanguageEvaluation : null
       if (!current) {
         setAgentLanguageEvaluation(null)
-        const { data } = await agentService.evaluateLanguage(metadata.id, { listOnly: true, signal: controller.signal })
+        const runId = crypto.randomUUID()
+        const { data } = await agentService.evaluateLanguage(metadata.id, { listOnly: true, runId, signal: controller.signal })
         if (controller.signal.aborted) return
         if (!Array.isArray(data.cases) || data.protocol_version !== '4.0') {
           throw new Error('El backend aún no tiene el protocolo actualizado de evaluación.')
         }
-        current = withCases(data, data.cases)
+        current = withCases({ ...data, run_id: runId }, data.cases)
         setAgentLanguageEvaluation(current)
       }
       const pending = current.cases.filter(item => item.passed == null)
       for (const item of pending) {
         if (controller.signal.aborted) break
         try {
-          const { data } = await agentService.evaluateLanguage(metadata.id, { caseId: item.id, signal: controller.signal })
+          const { data } = await agentService.evaluateLanguage(metadata.id, { caseId: item.id, runId: current.run_id, signal: controller.signal })
           if (controller.signal.aborted) break
           const actual = data.cases?.find(c => c.id === item.id)
           if (String(data.analysis_id) !== String(metadata.id) || data.model !== current.model || !actual) {

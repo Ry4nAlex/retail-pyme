@@ -485,6 +485,19 @@ export function InventoryPage() {
   const [selected, setSelected] = useState(null);
   const [ajuste, setAjuste] = useState({ type: "in", quantity: 1, reason: "" });
   const [saving, setSaving] = useState(false);
+  const [historyProduct, setHistoryProduct] = useState(null);
+  const [historyPage, setHistoryPage] = useState(1);
+  const [history, setHistory] = useState(null);
+  const [historyError, setHistoryError] = useState(null);
+  useEffect(() => {
+    if (!historyProduct) return;
+    let active = true;
+    setHistory(null); setHistoryError(null);
+    productsService.movements(historyProduct.id, historyPage)
+      .then(r => { if (active) setHistory(r.data); })
+      .catch(() => { if (active) setHistoryError("No se pudo consultar los movimientos."); });
+    return () => { active = false; };
+  }, [historyProduct, historyPage]);
   const load = () =>
     productsService
       .list({ page: 1, size: 100, search: search || undefined })
@@ -557,6 +570,7 @@ export function InventoryPage() {
                 "Max",
                 "Estado",
                 "Ajustar",
+                "Movimientos",
               ].map((h) => (
                 <th key={h} className="table-th">
                   {h}
@@ -593,11 +607,33 @@ export function InventoryPage() {
                     <ArrowUpDown className="w-3.5 h-3.5" />
                   </button>
                 </td>
+                <td className="table-td"><button className="btn-secondary" onClick={() => { setHistoryPage(1); setHistoryProduct(p); }}>Ver historial</button></td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      {historyProduct && (
+        <div className="card p-4 space-y-3">
+          <div className="flex justify-between items-center gap-3">
+            <h2 className="font-semibold">Movimientos · {historyProduct.name} ({historyProduct.sku})</h2>
+            <button className="btn-secondary" onClick={() => setHistoryProduct(null)}>Cerrar</button>
+          </div>
+          {historyError ? <p className="text-red-600">{historyError}</p> : !history ? <p>Cargando movimientos...</p> : !history.items.length ? <p>No hay movimientos registrados.</p> : <>
+            <div className="overflow-x-auto"><table className="w-full text-sm">
+              <thead><tr>{["Fecha", "Tipo", "Variación", "Antes", "Después", "Referencia / motivo"].map(h => <th key={h} className="table-th">{h}</th>)}</tr></thead>
+              <tbody>{history.items.map(m => <tr key={m.id} className="table-row">
+                <td className="table-td">{m.created_at ? new Date(m.created_at).toLocaleString('es-PE', {timeZone:'America/Lima'}) : '—'}</td>
+                <td className="table-td">{m.reference?.startsWith('REV-REPL-') ? 'Anulación de recepción' : m.reference?.startsWith('REPL-') ? 'Recepción' : ({in:'Entrada',out:'Salida',adjustment:'Ajuste',return:'Devolución'}[m.type] || m.type)}</td>
+                <td className="table-td">{m.stock_after - m.stock_before > 0 ? '+' : ''}{m.stock_after - m.stock_before}</td>
+                <td className="table-td">{m.stock_before}</td><td className="table-td">{m.stock_after}</td>
+                <td className="table-td break-all">{m.reference || '—'}<div className="text-xs text-slate-500">{m.reason}</div></td>
+              </tr>)}</tbody>
+            </table></div>
+            <div className="flex gap-3 items-center"><button className="btn-secondary" disabled={historyPage <= 1} onClick={() => setHistoryPage(p => p-1)}>Anterior</button><span>Página {historyPage} · {history.total} movimientos</span><button className="btn-secondary" disabled={historyPage * history.size >= history.total} onClick={() => setHistoryPage(p => p+1)}>Siguiente</button></div>
+          </>}
+        </div>
+      )}
       {selected && (
         <Modal
           title="Ajustar stock"
