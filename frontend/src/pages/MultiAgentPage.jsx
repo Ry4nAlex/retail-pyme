@@ -31,6 +31,8 @@ export default function MultiAgentPage() {
   const incomingAnalysisId = searchParams.get("analysis_id") || "";
   const incomingSku = searchParams.get("sku") || "";
   const incomingIntent = searchParams.get("intent") || "";
+  const [view, setView] = useState(incomingIntent === "planificar" ? "plan" : "consult");
+  const [planSource, setPlanSource] = useState(incomingIntent === "planificar" ? "historical" : "catalog");
   const [analyses, setAnalyses] = useState([]);
   const [analysisId, setAnalysisId] = useState("");
   const [followups, setFollowups] = useState([]);
@@ -152,7 +154,9 @@ export default function MultiAgentPage() {
       setFollowupSearch("");
       setFollowupId(data.id);
       setPreview(null);
-      toast.success("Seguimiento pendiente registrado. Continúa con el paso 4.");
+      setActionMessage("");
+      setView("manage");
+      toast.success("Seguimiento pendiente registrado. Continúa en Gestionar reposiciones.");
     } catch (error) {
       const detail = error.response?.data?.detail;
       toast.error(typeof detail === "string" ? detail : "No se pudo registrar el seguimiento");
@@ -265,6 +269,8 @@ export default function MultiAgentPage() {
       setFollowupSearch("");
       setFollowupId(data.id);
       setPreview(null);
+      setActionMessage("");
+      setView("manage");
       toast.success(`Seguimiento creado para ${created?.product_name || product.name}`);
     } catch (error) {
       const detail = error.response?.data?.detail;
@@ -541,13 +547,30 @@ export default function MultiAgentPage() {
         </p>
       </div>
 
-      <section className="rounded-xl border border-blue-200 bg-blue-50 p-4 space-y-2 text-sm">
-        <h2 className="font-semibold text-blue-950">Asistente único · Consulta → Decisión → Seguimiento → Recepción</h2>
-        <p>El módulo <Link className="underline font-semibold" to="/ml/stock-analysis">Análisis y reabastecimiento</Link> muestra los pronósticos XGBoost. Aquí se toma la decisión y se registra su seguimiento. Para un producto nuevo también puedes usar sus límites de stock.</p>
-        <p><strong>Orden:</strong> elige producto y origen de la recomendación → consulta a los agentes → acepta una reposición → gestiona el seguimiento → confirma recepción. Las operaciones requieren confirmación.</p>
-        {incomingSku && <p className="font-semibold text-blue-900">Contexto recibido de Análisis y reabastecimiento: SKU {incomingSku}. {incomingIntent === "planificar" ? "Revisa la sección 3 para aceptar la recomendación." : "Consulta al asistente en la sección 2."}</p>}
-      </section>
-      <section className="rounded-xl border bg-white p-5 space-y-2">
+      <nav aria-label="Flujo de trabajo" className="grid gap-2 md:grid-cols-3">
+        {[["consult", "1. Consultar", "Agente 1, agente 2 o ambos"], ["plan", "2. Planificar reposición", "XGBoost o reglas de stock"], ["manage", "3. Gestionar reposiciones", "Seguimiento, recepción y anulación"]].map(([key, title, description]) => (
+          <button key={key} type="button" aria-pressed={view === key} onClick={() => setView(key)} className={`rounded-xl border p-4 text-left ${view === key ? "border-blue-600 bg-blue-50 text-blue-900" : "bg-white text-slate-700 hover:bg-slate-50"}`}>
+            <span className="block font-semibold">{title}</span><span className="block mt-1 text-xs">{description}</span>
+          </button>
+        ))}
+      </nav>
+      <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm space-y-2">
+        <p>{view === "consult" ? "Haz preguntas sobre demanda, existencias o reposiciones. Selecciona un análisis si necesitas pronósticos." : view === "plan" ? "Elige una recomendación, revisa la cantidad y registra una reposición pendiente. El stock no cambia todavía." : "Selecciona una reposición existente. Gestiona su estado y confirma la recepción solo cuando llegue físicamente."}</p>
+        {incomingSku && <p className="font-semibold">Medicamento recibido desde el análisis: {incomingSku}.</p>}
+        <div className="flex flex-wrap gap-x-4 gap-y-1">
+          <Link className="underline font-semibold" to="/ml/stock-analysis">Ir a Análisis y reabastecimiento</Link>
+          <Link className="underline font-semibold" to="/products">Ir a Productos</Link>
+          <Link className="underline font-semibold" to="/inventory">Ver inventario y movimientos</Link>
+          {role === "admin" && <Link className="underline font-semibold" to="/ml/evaluation">Evaluación experimental</Link>}
+        </div>
+      </div>
+      {view === "plan" && <div className="rounded-xl border bg-white p-4 space-y-2">
+        <p className="font-semibold">Origen de la recomendación</p>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {[["historical", "Pronóstico XGBoost", "Usar una recomendación de un análisis guardado."], ["catalog", "Reglas de stock vigente", "Usar mínimos y máximos, incluso sin historial."]].map(([key, title, description]) => <button key={key} type="button" aria-pressed={planSource === key} onClick={() => setPlanSource(key)} className={`rounded-lg border p-3 text-left ${planSource === key ? "border-blue-600 bg-blue-50" : "bg-white"}`}><span className="block font-semibold">{title}</span><span className="block text-xs text-slate-600">{description}</span></button>)}
+        </div>
+      </div>}
+      <section hidden={!(view === "consult" || (view === "plan" && planSource === "historical"))} className="rounded-xl border bg-white p-5 space-y-2">
         <h2 className="font-semibold">Origen del pronóstico histórico (opcional)</h2>
           <label className="space-y-1 text-sm">
             <span>Análisis de inventario</span>
@@ -570,14 +593,14 @@ export default function MultiAgentPage() {
             </select>
           </label>
       </section>
-      <section className="rounded-xl border bg-white p-5 space-y-4">
-        <h2 className="font-semibold text-slate-900">1. Medicamento del catálogo · Sin historial XGBoost</h2>
+      <section hidden={view !== "plan" || planSource !== "catalog"} className="rounded-xl border bg-white p-5 space-y-4">
+        <h2 className="font-semibold text-slate-900">Reglas de stock vigente</h2>
         <p className="text-sm text-slate-600">
           Busca cualquier medicamento del módulo <strong>Productos</strong>. El agente 1 consulta sus
           niveles de stock y, si está bajo el mínimo, propone reponer hasta el máximo.
           Puedes aceptar una cantidad y registrar un seguimiento para el agente 2, sin subir un dataset nuevo.
           <strong> Esta recomendación se calcula con reglas de stock, no con XGBoost.</strong>
-          Para utilizar pronósticos XGBoost selecciona un análisis histórico existente en la sección siguiente.
+          Para utilizar pronósticos XGBoost, cambia el origen de la recomendación arriba.
         </p>
         <div className="flex flex-wrap gap-2">
           <input className={`${inputClass} flex-1 min-w-48`} value={catalogSearch}
@@ -629,9 +652,9 @@ export default function MultiAgentPage() {
         )}
       </section>
 
-      <section className="rounded-xl border bg-white p-5 space-y-4">
+      <section hidden={view !== "consult"} className="rounded-xl border bg-white p-5 space-y-4">
         <h2 className="font-semibold text-slate-900">
-          2. Consultar al asistente único (agente 1, agente 2 o ambos)
+          Consultar a los agentes
         </h2>
 
         <div className="grid gap-3 md:grid-cols-2">
@@ -659,7 +682,11 @@ export default function MultiAgentPage() {
           </label>
         </div>
 
-        <p className="text-xs text-slate-600">El contexto seleccionado determina qué identificadores se envían. El análisis es histórico; el catálogo contiene existencias vigentes.</p>
+        <div className="rounded-lg bg-slate-50 p-3 text-sm space-y-2">
+          <p>El análisis es histórico; el catálogo contiene existencias vigentes. En una consulta general puedes escribir el SKU directamente.</p>
+          {queryScope === "catalogo" && <p>Medicamento: <strong>{catalogMatches.find(p => String(p.id) === String(selectedCatalogId))?.name || followups.find(f => String(f.product_id) === String(selectedCatalogId))?.product_name || "Sin seleccionar"}</strong>. <button type="button" className="underline text-blue-700" onClick={() => {setPlanSource("catalog"); setView("plan");}}>Elegir medicamento</button></p>}
+          {queryScope === "seguimiento" && <p>Seguimiento: <strong>{selectedFollowupData ? `${selectedFollowupData.product_name} · ${selectedFollowupData.status}` : "Sin seleccionar"}</strong>. <button type="button" className="underline text-blue-700" onClick={() => setView("manage")}>Elegir seguimiento</button></p>}
+        </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" className={buttonClass} disabled={loading} onClick={() => {setMessages([]); setMessage(""); setQueryScope("general");}}>Nueva consulta</button>
           {[["¿Qué productos tienen bajo stock?", "inventario"], ["¿Qué reposiciones están pendientes?", "seguimiento"], ["Compara las recomendaciones de stock con los seguimientos pendientes", "colaboracion"]].map(([q, mode]) => <button key={mode} type="button" className="rounded border px-3 py-2 text-sm" onClick={() => {setQueryScope("general"); setMessages([]); setAgent(mode); setMessage(q);}}>{mode === "inventario" ? "Bajo stock" : mode === "seguimiento" ? "Pendientes" : "Colaboración"}</button>)}
@@ -715,10 +742,14 @@ export default function MultiAgentPage() {
             {loading ? "Procesando..." : "Enviar consulta"}
           </button>
         </form>
+        <div className="flex flex-wrap gap-2 border-t pt-3">
+          <button type="button" className="rounded-lg border px-3 py-2 text-sm" onClick={() => {setPlanSource(analysisId ? "historical" : "catalog"); setView("plan");}}>Ir a planificar reposición →</button>
+          <button type="button" className="rounded-lg border px-3 py-2 text-sm" onClick={() => setView("manage")}>Ver seguimientos →</button>
+        </div>
       </section>
 
-      <section className="rounded-xl border bg-white p-5 space-y-4">
-        <h2 className="font-semibold text-slate-900">3. Recomendación XGBoost · Con análisis histórico</h2>
+      <section hidden={view !== "plan" || planSource !== "historical"} className="rounded-xl border bg-white p-5 space-y-4">
+        <h2 className="font-semibold text-slate-900">Planificar desde un pronóstico XGBoost</h2>
         <p className="text-sm text-slate-600">
           Si llegaste desde Análisis y reabastecimiento, el análisis y medicamento ya vienen seleccionados.
           La cantidad proviene de un análisis histórico de XGBoost. Antes de registrar se consulta el stock vigente de Productos y se muestra una confirmación. La decisión final corresponde al usuario.
@@ -763,9 +794,9 @@ export default function MultiAgentPage() {
         </form>
       </section>
 
-      <section className="rounded-xl border bg-white p-5 space-y-4">
+      <section hidden={view !== "manage"} className="rounded-xl border bg-white p-5 space-y-4">
         <h2 className="font-semibold text-slate-900">
-          4. Gestionar seguimiento de reposición
+          Seleccionar y gestionar seguimiento
         </h2>
 
         <p className="text-sm text-slate-600">
@@ -826,6 +857,13 @@ export default function MultiAgentPage() {
 
 
           </select>
+          <div className="max-h-64 overflow-auto rounded-lg border">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-slate-50"><tr><th className="p-2">Medicamento / SKU</th><th className="p-2">Estado</th><th className="p-2">Planificadas</th><th className="p-2">Acción</th></tr></thead>
+              <tbody>{filteredFollowups.map(f => <tr key={f.id} className={`border-t ${String(f.id) === String(followupId) ? "bg-blue-50" : ""}`}><td className="p-2">{f.product_name}<span className="block text-xs text-slate-500">{f.product_sku} · {f.created_at ? String(f.created_at).slice(0,10) : ""}</span></td><td className="p-2">{f.status}</td><td className="p-2">{f.planned_units}</td><td className="p-2"><button type="button" disabled={loading || receiptBusy || reverseBusy || Boolean(confirmation)} className="underline text-blue-700 disabled:opacity-50" onClick={() => {setFollowupId(String(f.id)); setSelectedCatalogId(String(f.product_id || "")); setCatalogSearch(f.product_sku || ""); setPreview(null); setActionMessage("");}}>{String(f.id) === String(followupId) ? "Seleccionado" : "Seleccionar"}</button></td></tr>)}</tbody>
+            </table>
+            {!filteredFollowups.length && <p className="p-3 text-sm text-slate-500">No hay seguimientos coincidentes.</p>}
+          </div>
 
           <div className="flex flex-wrap gap-2 text-xs">
             {selectedFollowupData?.status === "pendiente" && <button type="button" className="rounded-lg border px-3 py-2 hover:bg-slate-50"
@@ -897,8 +935,8 @@ export default function MultiAgentPage() {
         )}
       </section>
 
-      <section className="rounded-xl border bg-white p-5 space-y-4">
-        <h2 className="font-semibold text-slate-900">5. Confirmar recepción de reabastecimiento</h2>
+      <section hidden={view !== "manage"} className="rounded-xl border bg-white p-5 space-y-4">
+        <h2 className="font-semibold text-slate-900">Recepción y anulación</h2>
         <p className="text-sm text-slate-600">
           Utiliza el seguimiento seleccionado arriba, de cualquier medicamento. Confirma la recepción
           <strong> solo cuando las unidades hayan llegado realmente</strong>: esta operación actualiza
@@ -915,7 +953,7 @@ export default function MultiAgentPage() {
             <p><strong>Stock actual del catálogo:</strong> {productStock?.stock ?? "Cargando..."}</p>
           </div>
         ) : (
-          <p className="text-sm text-slate-500">Selecciona un seguimiento en la sección anterior.</p>
+          <p className="text-sm text-slate-500">Selecciona un seguimiento en la parte superior de Gestionar reposiciones.</p>
         )}
         {selectedFollowupData?.status === "pendiente" &&
          Number(selectedFollowupData.received_units) === 0 && (
