@@ -1,6 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, or_
+from sqlalchemy import select, func, or_, delete
+from sqlalchemy.exc import IntegrityError
+from app.db.database import Base
 from typing import Optional
 from uuid import UUID
 from datetime import datetime, date, timedelta
@@ -365,11 +367,13 @@ async def create_company(data: CompanyCreate, db: AsyncSession = Depends(get_db)
 
 @companies_router.put("/{company_id}", response_model=CompanyResponse)
 async def update_company(company_id: UUID, data: CompanyUpdate, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_superadmin)):
-    r = await db.execute(select(Company).where(Company.id == company_id))
+    r = await db.execute(select(Company).where(Company.id == company_id).with_for_update())
     c = r.scalar_one_or_none()
     if not c:
         raise HTTPException(404, "Company not found")
     values = data.model_dump(exclude_none=True)
+    if values.get("active") is False:
+        await _assert_company_can_deactivate(db, company_id, current_user)
     if "tax_id" in values:
         ex = await db.execute(select(Company).where(Company.tax_id == values["tax_id"], Company.id != company_id))
         if ex.scalar_one_or_none():
@@ -381,11 +385,50 @@ async def update_company(company_id: UUID, data: CompanyUpdate, db: AsyncSession
     return c
 
 
+async def _assert_company_can_deactivate(db, company_id, current_user):
+    if str(company_id) == str(current_user["company_id"]):
+        raise HTTPException(409, "No puedes desactivar tu propia empresa.")
+    superadmin = (await db.execute(select(User.id).where(User.company_id == company_id, User.role == "superadmin").limit(1))).scalar_one_or_none()
+    if superadmin:
+        raise HTTPException(409, "La empresa tiene una cuenta SuperAdmin asociada.")
+
+
 @companies_router.delete("/{company_id}")
 async def delete_company(company_id: UUID, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_superadmin)):
-    r = await db.execute(select(Company).where(Company.id == company_id))
-    c = r.scalar_one_or_none()
+    # Mantener la ruta anterior como desactivación reversible.
+    c = (await db.execute(select(Company).where(Company.id == company_id).with_for_update())).scalar_one_or_none()
     if not c:
-        raise HTTPException(404, "Company not found")
+        raise HTTPException(404, "Empresa no encontrada.")
+    await _assert_company_can_deactivate(db, company_id, current_user)
     c.active = False
-    return {"message": "Company deactivated"}
+    await db.flush()
+    return {"message": "Empresa desactivada"}
+
+
+@companies_router.delete("/{company_id}/permanent")
+async def permanently_delete_company(company_id: UUID, confirm_tax_id: str = Query(...), db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_superadmin)):
+    c = (await db.execute(select(Company).where(Company.id == company_id).with_for_update())).scalar_one_or_none()
+    if not c:
+        raise HTTPException(404, "Empresa no encontrada.")
+    await _assert_company_can_deactivate(db, company_id, current_user)
+    if c.active:
+        raise HTTPException(409, "Desactiva la empresa antes de eliminarla definitivamente.")
+    if confirm_tax_id != c.tax_id:
+        raise HTTPException(400, "El RUC de confirmación no coincide.")
+    # No borrar en cascada información operativa ni cuentas de usuario.
+    blockers = []
+    labels = {"users": "usuarios", "products": "productos", "sales": "ventas", "categories": "categorías", "customers": "clientes", "dataset_uploads": "cargas históricas", "stock_analyses": "análisis", "training_jobs": "entrenamientos", "demand_predictions": "predicciones", "inventory_movements": "movimientos", "stock_alerts": "alertas", "restock_recommendations": "recomendaciones", "replenishment_followups": "seguimientos"}
+    for table in Base.metadata.sorted_tables:
+        if "company_id" not in table.c:
+            continue
+        found = (await db.execute(select(table.c.company_id).where(table.c.company_id == company_id).limit(1))).first()
+        if found:
+            blockers.append(labels.get(table.name, table.name))
+    if blockers:
+        raise HTTPException(409, "No se puede eliminar una empresa con registros asociados: " + ", ".join(blockers) + ". Conserva la empresa desactivada.")
+    try:
+        await db.execute(delete(Company).where(Company.id == company_id))
+        await db.flush()
+    except IntegrityError:
+        raise HTTPException(409, "Existen registros relacionados en la base de datos. No se eliminó la empresa.")
+    return {"message": "Empresa eliminada definitivamente"}

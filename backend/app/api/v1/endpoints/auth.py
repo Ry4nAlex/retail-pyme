@@ -18,7 +18,7 @@ from app.schemas.schemas import (
 )
 from app.core.security import (
     verify_password, hash_password, create_access_token,
-    generate_reset_token, get_current_user
+    generate_reset_token, get_current_user, ensure_company_active
 )
 from app.services.email import send_password_reset_email
 
@@ -94,6 +94,8 @@ async def login(request: LoginRequest, db: AsyncSession = Depends(get_db)):
             status_code=status.HTTP_403_FORBIDDEN,
             detail="El usuario se encuentra inactivo. Contacte con un administrador."
         )
+
+    await ensure_company_active(db, user.company_id)
 
     await db.execute(
         update(User).where(User.id == user.id).values(last_login=datetime.utcnow())

@@ -105,6 +105,7 @@ export const companiesService = {
   create: (d) => api.post("/companies/", d),
   update: (id, d) => api.put(`/companies/${id}`, d),
   delete: (id) => api.delete(`/companies/${id}`),
+  permanentDelete: (id, taxId) => api.delete(`/companies/${id}/permanent`, { params: { confirm_tax_id: taxId } }),
 };
 
 export const ingestService = {

@@ -1635,6 +1635,9 @@ export function CompaniesPage() {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(COMPANY_EMPTY);
   const [saving, setSaving] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [confirmRuc, setConfirmRuc] = useState("");
 
   const load = () =>
     companiesService
@@ -1686,11 +1689,28 @@ export function CompaniesPage() {
       setSaving(false);
     }
   };
-  const del = async (company) => {
-    if (!confirm(`Desactivar empresa "${company.name}"?`)) return;
-    await companiesService.delete(company.id);
-    toast.success("Empresa desactivada");
-    load();
+  const toggleActive = async (company) => {
+    if (!confirm(`${company.active ? "Desactivar" : "Reactivar"} empresa "${company.name}"?`)) return;
+    setBusy(true);
+    try {
+      await companiesService.update(company.id, { active: !company.active });
+      toast.success(company.active ? "Empresa desactivada" : "Empresa reactivada");
+      await load();
+    } catch (e) {
+      toast.error(e.response?.data?.detail || "No se pudo cambiar el estado");
+    } finally { setBusy(false); }
+  };
+  const permanentDelete = async () => {
+    if (!deleteTarget || confirmRuc !== deleteTarget.tax_id) return;
+    setBusy(true);
+    try {
+      await companiesService.permanentDelete(deleteTarget.id, confirmRuc);
+      toast.success("Empresa eliminada definitivamente");
+      setDeleteTarget(null);
+      await load();
+    } catch (e) {
+      toast.error(e.response?.data?.detail || "No se pudo eliminar la empresa");
+    } finally { setBusy(false); }
   };
   const F = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -1747,19 +1767,32 @@ export function CompaniesPage() {
               <p>{company.email || "Sin correo registrado"}</p>
               <p>{company.city || "Lima"} · {company.industry || "farmacéutico"}</p>
             </div>
-            <div className="mt-5 flex gap-2">
+            <div className="mt-5 flex flex-wrap gap-2">
               <button onClick={() => openEdit(company)} className="btn-secondary py-2 px-3">
                 <Edit className="w-4 h-4" />
                 Editar
               </button>
-              <button onClick={() => del(company)} className="btn-ghost py-2 px-3 text-red-500 hover:bg-red-50">
-                <Trash2 className="w-4 h-4" />
+              <button disabled={busy} onClick={() => toggleActive(company)} className="btn-secondary py-2 px-3">
+                {company.active ? "Desactivar" : "Reactivar"}
               </button>
+              {!company.active && <button disabled={busy} onClick={() => { setDeleteTarget(company); setConfirmRuc(""); }} className="btn-ghost py-2 px-3 text-red-500 hover:bg-red-50">
+                <Trash2 className="w-4 h-4" /> Eliminar
+              </button>}
             </div>
           </div>
         ))}
       </div>
 
+      {deleteTarget && (
+        <Modal title="Eliminar empresa definitivamente" onClose={() => { if (!busy) setDeleteTarget(null); }} footer={<>
+          <button disabled={busy} onClick={() => setDeleteTarget(null)} className="btn-secondary">Cancelar</button>
+          <button disabled={busy || confirmRuc !== deleteTarget.tax_id} onClick={permanentDelete} className="btn-primary bg-red-600 hover:bg-red-700">{busy ? "Eliminando..." : "Eliminar definitivamente"}</button>
+        </>}>
+          <p className="text-sm text-slate-700">Se eliminará {deleteTarget.name} de forma irreversible, únicamente si no tiene usuarios ni datos asociados.</p>
+          <label className="field-label">Escribe el RUC {deleteTarget.tax_id} para confirmar</label>
+          <input className="field-input" value={confirmRuc} onChange={(e) => setConfirmRuc(e.target.value)} inputMode="numeric" autoComplete="off" />
+        </Modal>
+      )}
       {modal && (
         <Modal
           title={editing ? "Editar empresa" : "Nueva empresa"}
