@@ -1637,6 +1637,7 @@ export function CompaniesPage() {
   const [saving, setSaving] = useState(false);
   const [busy, setBusy] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [resetTarget, setResetTarget] = useState(null);
   const [confirmRuc, setConfirmRuc] = useState("");
 
   const load = () =>
@@ -1712,6 +1713,18 @@ export function CompaniesPage() {
       toast.error(e.response?.data?.detail || "No se pudo eliminar la empresa");
     } finally { setBusy(false); }
   };
+  const resetData = async () => {
+    if (!resetTarget || confirmRuc !== resetTarget.tax_id) return;
+    setBusy(true);
+    try {
+      const response = await companiesService.resetData(resetTarget.id, confirmRuc);
+      toast.success(response.data?.message || "Datos operativos eliminados");
+      setResetTarget(null);
+      await load();
+    } catch (e) {
+      toast.error(e.response?.data?.detail || "No se pudo reiniciar la empresa");
+    } finally { setBusy(false); }
+  };
   const F = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
   return (
@@ -1775,6 +1788,9 @@ export function CompaniesPage() {
               <button disabled={busy} onClick={() => toggleActive(company)} className="btn-secondary py-2 px-3">
                 {company.active ? "Desactivar" : "Reactivar"}
               </button>
+              {!company.active && <button disabled={busy} onClick={() => { setResetTarget(company); setConfirmRuc(""); }} className="btn-secondary py-2 px-3 text-red-600">
+                Reiniciar datos
+              </button>}
               {!company.active && <button disabled={busy} onClick={() => { setDeleteTarget(company); setConfirmRuc(""); }} className="btn-ghost py-2 px-3 text-red-500 hover:bg-red-50">
                 <Trash2 className="w-4 h-4" /> Eliminar
               </button>}
@@ -1788,8 +1804,20 @@ export function CompaniesPage() {
           <button disabled={busy} onClick={() => setDeleteTarget(null)} className="btn-secondary">Cancelar</button>
           <button disabled={busy || confirmRuc !== deleteTarget.tax_id} onClick={permanentDelete} className="btn-primary bg-red-600 hover:bg-red-700">{busy ? "Eliminando..." : "Eliminar definitivamente"}</button>
         </>}>
-          <p className="text-sm text-slate-700">Se eliminará {deleteTarget.name} de forma irreversible, únicamente si no tiene usuarios ni datos asociados.</p>
+          <p className="text-sm text-slate-700">Se eliminará {deleteTarget.name} de forma irreversible, incluidos sus productos y categorías residuales. No se permite si conserva usuarios o registros operativos.</p>
           <label className="field-label">Escribe el RUC {deleteTarget.tax_id} para confirmar</label>
+          <input className="field-input" value={confirmRuc} onChange={(e) => setConfirmRuc(e.target.value)} inputMode="numeric" autoComplete="off" />
+        </Modal>
+      )}
+      {resetTarget && (
+        <Modal title="Reiniciar datos de empresa" onClose={() => { if (!busy) setResetTarget(null); }} footer={<>
+          <button disabled={busy} onClick={() => setResetTarget(null)} className="btn-secondary">Cancelar</button>
+          <button disabled={busy || confirmRuc !== resetTarget.tax_id} onClick={resetData} className="btn-primary bg-red-600 hover:bg-red-700">{busy ? "Reiniciando..." : "Borrar datos operativos"}</button>
+        </>}>
+          <p className="text-sm font-semibold text-red-700">Operación irreversible: {resetTarget.name}</p>
+          <p className="text-sm text-slate-700">Se borrarán productos, categorías, clientes, ventas, cargas, predicciones, evaluaciones, seguimientos, alertas y movimientos de inventario. Se conservarán la empresa y sus usuarios. Usa esta función únicamente cuando quieras comenzar desde cero y tengas respaldo de los datos necesarios.</p>
+          <p className="text-sm text-slate-700">La empresa permanecerá inactiva hasta que la reactives. No se eliminan archivos físicos del almacenamiento.</p>
+          <label className="field-label">Escribe el RUC {resetTarget.tax_id} para confirmar</label>
           <input className="field-input" value={confirmRuc} onChange={(e) => setConfirmRuc(e.target.value)} inputMode="numeric" autoComplete="off" />
         </Modal>
       )}

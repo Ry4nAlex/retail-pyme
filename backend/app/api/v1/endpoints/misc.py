@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, or_, delete
+from sqlalchemy import select, func, or_, delete, inspect, Table, MetaData
 from sqlalchemy.exc import IntegrityError
 from app.db.database import Base
 from typing import Optional
@@ -405,30 +405,103 @@ async def delete_company(company_id: UUID, db: AsyncSession = Depends(get_db), c
     return {"message": "Empresa desactivada"}
 
 
-@companies_router.delete("/{company_id}/permanent")
-async def permanently_delete_company(company_id: UUID, confirm_tax_id: str = Query(...), db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_superadmin)):
+# Orden de eliminación: primero dependencias, después sus registros padre.
+_RESET_ORDER = (
+    "replenishment_followups", "sale_items", "demand_predictions",
+    "restock_recommendations", "stock_alerts", "inventory_movements",
+    "sales_trends", "stock_analyses", "sales", "training_jobs",
+    "dataset_uploads", "products", "categories", "customers",
+)
+_LABELS = {"users": "usuarios", "products": "productos", "sales": "ventas", "categories": "categorías", "customers": "clientes", "dataset_uploads": "cargas históricas", "stock_analyses": "análisis", "training_jobs": "entrenamientos", "demand_predictions": "predicciones", "inventory_movements": "movimientos", "stock_alerts": "alertas", "restock_recommendations": "recomendaciones", "replenishment_followups": "seguimientos", "sales_trends": "tendencias de ventas"}
+
+
+async def _inactive_company_for_cleanup(db, company_id, current_user, confirm_tax_id):
     c = (await db.execute(select(Company).where(Company.id == company_id).with_for_update())).scalar_one_or_none()
     if not c:
         raise HTTPException(404, "Empresa no encontrada.")
     await _assert_company_can_deactivate(db, company_id, current_user)
     if c.active:
-        raise HTTPException(409, "Desactiva la empresa antes de eliminarla definitivamente.")
+        raise HTTPException(409, "Desactiva la empresa antes de realizar esta operación.")
     if confirm_tax_id != c.tax_id:
         raise HTTPException(400, "El RUC de confirmación no coincide.")
-    # No borrar en cascada información operativa ni cuentas de usuario.
-    blockers = []
-    labels = {"users": "usuarios", "products": "productos", "sales": "ventas", "categories": "categorías", "customers": "clientes", "dataset_uploads": "cargas históricas", "stock_analyses": "análisis", "training_jobs": "entrenamientos", "demand_predictions": "predicciones", "inventory_movements": "movimientos", "stock_alerts": "alertas", "restock_recommendations": "recomendaciones", "replenishment_followups": "seguimientos"}
-    for table in Base.metadata.sorted_tables:
-        if "company_id" not in table.c:
-            continue
-        found = (await db.execute(select(table.c.company_id).where(table.c.company_id == company_id).limit(1))).first()
-        if found:
-            blockers.append(labels.get(table.name, table.name))
-    if blockers:
-        raise HTTPException(409, "No se puede eliminar una empresa con registros asociados: " + ", ".join(blockers) + ". Conserva la empresa desactivada.")
+    return c
+
+
+async def _company_cleanup_tables(db):
+    # Inspeccionar el esquema desplegado, incluida la tabla histórica sales_trends
+    # (presente en el dump original, pero no en el ORM actual).
+    conn = await db.connection()
+    def discover(sync_conn):
+        inspector = inspect(sync_conn)
+        metadata = MetaData()
+        result = {}
+        for name in inspector.get_table_names(schema="public"):
+            columns = {c["name"] for c in inspector.get_columns(name, schema="public")}
+            if "company_id" in columns or name == "sale_items":
+                result[name] = Table(name, metadata, schema="public", autoload_with=sync_conn, resolve_fks=False)
+        return result
+    return await conn.run_sync(discover)
+
+
+async def _has_company_rows(db, table, company_id):
+    return (await db.execute(select(table.c.company_id).where(table.c.company_id == company_id).limit(1))).first() is not None
+
+
+@companies_router.post("/{company_id}/reset-data")
+async def reset_company_data(company_id: UUID, confirm_tax_id: str = Query(...), db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_superadmin)):
+    await _inactive_company_for_cleanup(db, company_id, current_user, confirm_tax_id)
+    tables = await _company_cleanup_tables(db)
+    # Si el esquema ha evolucionado, no eliminar silenciosamente datos desconocidos.
+    unknown = [name for name, table in tables.items() if name not in _RESET_ORDER and name != "users" and await _has_company_rows(db, table, company_id)]
+    if unknown:
+        raise HTTPException(409, "Existen tablas operativas no contempladas: " + ", ".join(unknown) + ". No se reinició la empresa.")
+    counts = {}
     try:
+        for name in _RESET_ORDER:
+            table = tables.get(name)
+            if table is None:
+                continue
+            if name == "sale_items":
+                sales = tables["sales"]
+                condition = table.c.sale_id.in_(select(sales.c.id).where(sales.c.company_id == company_id))
+            else:
+                condition = table.c.company_id == company_id
+            result = await db.execute(delete(table).where(condition))
+            counts[name] = result.rowcount
+        await db.flush()
+        remaining = [name for name, table in tables.items() if name not in ("users", "sale_items") and await _has_company_rows(db, table, company_id)]
+        if remaining:
+            raise HTTPException(409, "Quedaron datos asociados; se canceló el reinicio.")
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        raise HTTPException(409, "Existen dependencias adicionales en la base de datos. No se reinició la empresa.")
+    return {"message": "Datos operativos eliminados. Empresa y usuarios conservados; reactiva la empresa para comenzar de nuevo.", "deleted": counts}
+
+
+@companies_router.delete("/{company_id}/permanent")
+async def permanently_delete_company(company_id: UUID, confirm_tax_id: str = Query(...), db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_superadmin)):
+    await _inactive_company_for_cleanup(db, company_id, current_user, confirm_tax_id)
+    tables = await _company_cleanup_tables(db)
+    # Permitir residuos de catálogo, pero nunca borrar operaciones o usuarios
+    # mediante la acción ordinaria de eliminar empresa.
+    blockers = []
+    for name, table in tables.items():
+        if name in ("sale_items", "products", "categories"):
+            continue
+        if await _has_company_rows(db, table, company_id):
+            blockers.append(_LABELS.get(name, name))
+    if blockers:
+        raise HTTPException(409, "Existen registros asociados: " + ", ".join(blockers) + ". Si es una empresa de prueba, reinicia sus datos y elimina sus usuarios antes de eliminarla.")
+    try:
+        for name in ("products", "categories"):
+            table = tables.get(name)
+            if table is not None:
+                await db.execute(delete(table).where(table.c.company_id == company_id))
         await db.execute(delete(Company).where(Company.id == company_id))
         await db.flush()
+        await db.commit()
     except IntegrityError:
-        raise HTTPException(409, "Existen registros relacionados en la base de datos. No se eliminó la empresa.")
+        await db.rollback()
+        raise HTTPException(409, "Existen dependencias adicionales en la base de datos. No se eliminó la empresa.")
     return {"message": "Empresa eliminada definitivamente"}

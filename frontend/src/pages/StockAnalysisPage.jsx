@@ -926,17 +926,7 @@ export default function StockAnalysisPage() {
             <SummaryCard icon={CheckCircle2} label="Saludables" value={summary.healthy_count} color="#10b981" />
             <SummaryCard icon={DollarSign} label="Capital inmovilizado" value={money(summary.total_excess_value)} sub="en exceso de stock" color="#8b5cf6" />
           </div>
-{currentAnalysisId && (
-  <div className="flex justify-end mt-4 mb-4">
-    <Link
-      to={`/multi-agent?analysis_id=${encodeURIComponent(currentAnalysisId)}`}
-      className="btn-primary flex items-center gap-2"
-    >
-      <Brain className="w-4 h-4" />
-      Consultar al asistente de FarmaStock AI
-    </Link>
-  </div>
-)}
+
           {hasFullPaper ? (
 
   <div className="card p-5 border border-blue-200 bg-blue-50/30">
@@ -982,9 +972,9 @@ módulo Evaluación experimental.
             <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 flex flex-wrap gap-3 items-center justify-between">
               <div>
                 <p className="font-semibold text-blue-950">Siguiente paso: seguimiento de reabastecimiento</p>
-                <p className="text-sm text-blue-800">Las predicciones quedan en este módulo. Desde el asistente único puedes consultar, aceptar una recomendación y realizar su seguimiento.</p>
+                <p className="text-sm text-blue-800">Las predicciones quedan en este módulo. Desde el asistente multiagente puedes consultar, aceptar una recomendación y realizar su seguimiento.</p>
               </div>
-              <Link to={`/multi-agent?analysis_id=${encodeURIComponent(currentAnalysisId)}`} className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white font-semibold">Abrir asistente único</Link>
+              <Link to={`/multi-agent?analysis_id=${encodeURIComponent(currentAnalysisId)}`} className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white font-semibold">Ir al asistente multiagente</Link>
             </div>
           )}
           <div className="table-wrapper">
