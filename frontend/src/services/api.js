@@ -181,6 +181,9 @@ export const multiAgentService = {
   receiveFollowup: (id, data) =>
     api.post(`/replenishments/${id}/receive`, data),
 
+  reverseReceipt: (id, data) =>
+    api.post(`/replenishments/${id}/reverse-receipt`, data),
+
   recommendProduct: (id) =>
     api.get(`/replenishments/product-recommendation/${id}`),
 

@@ -12,40 +12,17 @@ import {
 
 
 function getAnalysisLabel(analysis) {
-  const name = (
-    analysis.name ||
-    analysis.title ||
-    ""
-  ).trim();
-
-  const dateValue =
-    analysis.created_at ||
-    analysis.createdAt ||
-    analysis.analysis_date ||
-    analysis.analyzed_at;
-
-  let dateLabel = "";
-
-  if (dateValue) {
-    const date = new Date(dateValue);
-
-    if (!Number.isNaN(date.getTime())) {
-      dateLabel = new Intl.DateTimeFormat("es-PE", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-        timeZone: "America/Lima",
-      }).format(date);
-    }
-  }
-
-  const baseName = name || "An\u00e1lisis de inventario";
-
-  if (dateLabel) {
-    return `${baseName} \u2014 ${dateLabel}`;
-  }
-
-  return `${baseName} (${String(analysis.id).slice(0, 8)})`;
+  const name = analysis.source_filename || analysis.name || analysis.title || "Análisis de inventario";
+  const dateValue = analysis.created_at || analysis.createdAt || analysis.analysis_date || analysis.analyzed_at;
+  // Backend stores UTC timestamps without an offset; display them in Lima time.
+  const normalized = typeof dateValue === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/.test(dateValue)
+    ? `${dateValue}Z` : dateValue;
+  const date = normalized ? new Date(normalized) : null;
+  const dateLabel = date && !Number.isNaN(date.getTime())
+    ? new Intl.DateTimeFormat("es-PE", { dateStyle: "short", timeStyle: "medium", timeZone: "America/Lima" }).format(date)
+    : "Fecha no disponible";
+  const horizon = Number(analysis.horizon_months);
+  return `${name} — ${dateLabel}${horizon > 0 ? ` · ${horizon} meses` : ""} · ID ${String(analysis.id).slice(0, 8)}`;
 }
 
 
@@ -99,6 +76,11 @@ export default function MultiAgentPage() {
   const [receiptArmed, setReceiptArmed] = useState(false);
   const [receiptBusy, setReceiptBusy] = useState(false);
   const [receiptResult, setReceiptResult] = useState(null);
+  const [reverseReason, setReverseReason] = useState("");
+  const [reverseBusy, setReverseBusy] = useState(false);
+  const role = JSON.parse(localStorage.getItem("user") || "{}").role;
+  const canReverse = ["admin", "superadmin"].includes(role);
+  useEffect(() => { setReverseReason(""); }, [followupId]);
 
 
   const loadFollowups = async () => {
@@ -292,6 +274,26 @@ export default function MultiAgentPage() {
     }
   };
 
+  const reverseReceipt = async () => {
+    const selected = selectedFollowupData;
+    const reason = reverseReason.trim();
+    if (!canReverse || reverseBusy || selected?.status !== "recibido" || reason.length < 5) return;
+    setReverseBusy(true);
+    try {
+      if (!await askConfirmation(`¿Anular la recepción de ${selected.received_units} unidades de ${selected.product_name}? Se registrará una salida compensatoria.`)) return;
+      await multiAgentService.reverseReceipt(selected.id, { reason, confirmed: true });
+      setReceiptResult(null);
+      setReverseReason("");
+      await loadFollowups();
+      const { data } = await productsService.get(selected.product_id);
+      setProductStock(data);
+      toast.success("Recepción anulada. Movimiento compensatorio registrado.");
+    } catch (error) {
+      const detail = error.response?.data?.detail;
+      toast.error(typeof detail === "string" ? detail : "No se pudo anular la recepción");
+    } finally { setReverseBusy(false); }
+  };
+
   const receiveFollowup = async () => {
     const selected = selectedFollowupData;
     if (!selected || receiptBusy || !receiptArmed) return;
@@ -344,9 +346,10 @@ export default function MultiAgentPage() {
     mlService.listAnalyses()
       .then(({ data }) => {
         const list = Array.isArray(data) ? data : [];
-        setAnalyses(list);
         const valid = list.filter(a => !String(a.source_filename || "").startsWith("REGLA_STOCK_SIN_XGBOOST_"));
-        setAnalysisId(incomingAnalysisId || String(valid[0]?.id || ""));
+        setAnalyses(valid);
+        const incoming = valid.find(a => String(a.id) === incomingAnalysisId);
+        setAnalysisId(String(incoming?.id || valid[0]?.id || ""));
       })
       .catch(() => toast.error("No se pudieron cargar los análisis"));
 
@@ -929,6 +932,15 @@ export default function MultiAgentPage() {
               {receiptBusy ? "Registrando..." : "Confirmar recepción"}
             </button>
           </>
+        )}
+        {selectedFollowupData?.status === "anulado" && <p className="text-sm text-slate-600">Recepción anulada. Las unidades recibidas originales se conservan como evidencia histórica.</p>}
+        {canReverse && selectedFollowupData?.status === "recibido" && (
+          <div className="rounded-lg border border-amber-200 p-4 space-y-3">
+            <h3 className="font-semibold">Anular recepción errónea</h3>
+            <p className="text-sm text-slate-600">Solo si la recepción fue incorrecta y no hubo movimientos posteriores. No elimina el historial.</p>
+            <textarea className={inputClass} maxLength={500} value={reverseReason} onChange={e => setReverseReason(e.target.value)} placeholder="Motivo obligatorio de la anulación" />
+            <button type="button" className="rounded-lg border border-red-300 text-red-700 px-4 py-2" disabled={reverseBusy || receiptBusy || loading || reverseReason.trim().length < 5} onClick={reverseReceipt}>{reverseBusy ? "Procesando..." : "Anular recepción"}</button>
+          </div>
         )}
         {receiptResult && (
           <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm space-y-1">

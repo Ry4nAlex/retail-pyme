@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.security import get_current_user
+from app.core.security import get_current_user, require_admin
 from app.db.database import get_db
 
 from app.models.models import (
@@ -56,7 +56,7 @@ def calculate_stock_rule(product: Product) -> dict:
         "uses_xgboost": False,
         "explanation": (
             "El stock está por debajo del mínimo; se sugiere reponer hasta "
-            "el máximo configurado. Esto NO es una predicción de XGBoost."
+            "el máximo configurado."
             if recommended > 0
             else "El stock no está por debajo del mínimo; no se propone reposición."
         ),
@@ -82,7 +82,7 @@ async def list_followups(
     user: dict = Depends(get_current_user),
 ):
     if status and status not in (
-        "pendiente", "pospuesto", "descartado", "recibido"
+        "pendiente", "pospuesto", "descartado", "recibido", "anulado"
     ):
         raise HTTPException(422, "Estado no válido")
 
@@ -414,6 +414,72 @@ async def confirm_replenishment_receipt(
     await db.flush()
     await db.refresh(followup)
 
+    return followup
+
+
+class ReceiptReversalRequest(BaseModel):
+    reason: str = Field(min_length=5, max_length=500)
+    confirmed: Literal[True]
+
+
+@router.post("/{followup_id}/reverse-receipt", response_model=ReplenishmentResponse)
+async def reverse_receipt(
+    followup_id: UUID,
+    data: ReceiptReversalRequest,
+    db: AsyncSession = Depends(get_db),
+    user: dict = Depends(require_admin),
+):
+    reason = data.reason.strip()
+    if len(reason) < 5:
+        raise HTTPException(422, "Indica un motivo válido")
+    company_id = user["company_id"]
+    followup = await db.scalar(select(ReplenishmentFollowup).where(
+        ReplenishmentFollowup.id == followup_id,
+        ReplenishmentFollowup.company_id == company_id,
+    ).with_for_update())
+    if not followup:
+        raise HTTPException(404, "Seguimiento no encontrado")
+    if followup.status != "recibido" or followup.received_units <= 0:
+        raise HTTPException(409, "Solo se pueden anular recepciones no anuladas")
+    product = await db.scalar(select(Product).where(
+        Product.id == followup.product_id,
+        Product.company_id == company_id,
+        Product.active.is_(True),
+    ).with_for_update())
+    if not product:
+        raise HTTPException(404, "Producto no encontrado o inactivo")
+    original = (await db.execute(select(InventoryMovement).where(
+        InventoryMovement.company_id == company_id,
+        InventoryMovement.product_id == product.id,
+        InventoryMovement.reference == f"REPL-{followup.id}",
+        InventoryMovement.type == "in",
+    ))).scalars().all()
+    if len(original) != 1 or original[0].quantity != followup.received_units:
+        raise HTTPException(409, "No se pudo verificar el movimiento original")
+    original = original[0]
+    later = await db.scalar(select(InventoryMovement.id).where(
+        InventoryMovement.company_id == company_id,
+        InventoryMovement.product_id == product.id,
+        InventoryMovement.id != original.id,
+        InventoryMovement.created_at >= original.created_at,
+    ).limit(1))
+    if later is not None or product.stock != original.stock_after:
+        raise HTTPException(409, "Existen movimientos posteriores o ajustes de stock. Requiere revisión manual; no se descontaron unidades.")
+    qty = followup.received_units
+    if product.stock is None or product.stock < qty:
+        raise HTTPException(409, "Stock insuficiente para anular la recepción")
+    before = product.stock
+    product.stock = before - qty
+    product.updated_at = datetime.utcnow()
+    db.add(InventoryMovement(company_id=company_id, product_id=product.id,
+        type="out", quantity=qty, stock_before=before, stock_after=product.stock,
+        reference=f"REV-REPL-{followup.id}",
+        reason=f"Anulación de recepción por {user['user_id']}: {reason}"))
+    followup.status = "anulado"
+    followup.notes = (followup.notes or "") + f"\nAnulación por {user['user_id']}: {reason}"
+    followup.updated_at = datetime.utcnow()
+    await db.flush()
+    await db.refresh(followup)
     return followup
 
 
