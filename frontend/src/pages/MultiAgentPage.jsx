@@ -37,6 +37,7 @@ export default function MultiAgentPage() {
   const [analysisId, setAnalysisId] = useState("");
   const [followups, setFollowups] = useState([]);
   const [followupId, setFollowupId] = useState("");
+  const [followupTab, setFollowupTab] = useState("active");
 
   const [agent, setAgent] = useState("automatico");
   const [queryScope, setQueryScope] = useState(incomingSku ? "catalogo" : "general");
@@ -152,7 +153,8 @@ export default function MultiAgentPage() {
       });
       await loadFollowups();
       setFollowupSearch("");
-      setFollowupId(data.id);
+      setFollowupTab("active");
+      setFollowupId(String(data.id));
       setPreview(null);
       setActionMessage("");
       setView("manage");
@@ -267,7 +269,8 @@ export default function MultiAgentPage() {
       setSelectedCatalogId(String(product.id));
       const created = updated.find(f => f.id === data.id);
       setFollowupSearch("");
-      setFollowupId(data.id);
+      setFollowupTab("active");
+      setFollowupId(String(data.id));
       setPreview(null);
       setActionMessage("");
       setView("manage");
@@ -338,6 +341,8 @@ export default function MultiAgentPage() {
         reference: `REPL-${data.id}`,
       });
       setReceiptArmed(false);
+      setFollowupSearch("");
+      setFollowupTab("history");
       toast.success("Recepción registrada. Stock actualizado.");
     } catch (error) {
       const detail = error.response?.data?.detail;
@@ -499,6 +504,7 @@ export default function MultiAgentPage() {
       setPreview(null);
       setActionMessage("");
       await loadFollowups();
+      if (data.status === "descartado") { setFollowupSearch(""); setFollowupTab("history"); }
     } catch (error) {
       const detail = error.response?.data?.detail;
       toast.error(
@@ -516,7 +522,24 @@ export default function MultiAgentPage() {
   const normalizeSearch = value => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const matchesSearch = (query, ...fields) => normalizeSearch(query).trim().split(/\s+/).every(word => normalizeSearch(fields.join(" ")).includes(word));
   const filteredRecommendations = recommendedProducts.filter(p => String(p.product_id) === String(recommendationSku) || matchesSearch(recommendationSearch, p.product_name, p.product_id));
-  const filteredFollowups = followups.filter(f => String(f.id) === String(followupId) || matchesSearch(followupSearch, f.product_name, f.product_sku, f.status));
+  const isActiveFollowup = f => ["pendiente", "pospuesto"].includes(f.status);
+  const activeFollowups = followups.filter(isActiveFollowup);
+  const historicalFollowups = followups.filter(f => !isActiveFollowup(f));
+  const visibleFollowups = followupTab === "active" ? activeFollowups : historicalFollowups;
+  const filteredFollowups = visibleFollowups.filter(f => matchesSearch(followupSearch, f.product_name, f.product_sku, f.status));
+  const switchFollowupTab = tab => {
+    if (tab === followupTab) return;
+    setFollowupTab(tab);
+    setFollowupSearch("");
+    setFollowupId("");
+    setSelectedFollowupData(null);
+    setProductStock(null);
+    setPreview(null);
+    setActionMessage("");
+    setReceiptArmed(false);
+    setReceiptResult(null);
+    setReverseReason("");
+  };
   const canManage = ["pendiente", "pospuesto"].includes(selectedFollowupData?.status);
   const inputClass =
     "w-full rounded-lg border border-slate-300 bg-white p-3 text-sm text-slate-800";
@@ -805,6 +828,17 @@ export default function MultiAgentPage() {
         </p>
 
         <form onSubmit={prepareAction} className="space-y-3">
+          <div role="group" aria-label="Tipo de seguimiento" className="grid grid-cols-2 gap-2 rounded-lg bg-slate-100 p-1">
+            {[["active", "Activas", activeFollowups.length], ["history", "Historial", historicalFollowups.length]].map(([key, label, count]) => (
+              <button key={key} type="button" aria-pressed={followupTab === key}
+                disabled={loading || receiptBusy || reverseBusy || Boolean(confirmation)}
+                onClick={() => switchFollowupTab(key)}
+                className={`rounded-md px-3 py-2 text-sm font-semibold disabled:opacity-50 ${followupTab === key ? "bg-white text-blue-700 shadow-sm" : "text-slate-600 hover:bg-white/60"}`}>
+                {label} ({count})
+              </button>
+            ))}
+          </div>
+          <p className="text-sm text-slate-600">{followupTab === "active" ? "Reposiciones pendientes o pospuestas que requieren atención." : "Reposiciones recibidas, descartadas o anuladas. Consulta sus detalles y, si corresponde, anula una recepción errónea."}</p>
           <label className="block space-y-1 text-sm">
             <span>Buscar seguimiento por nombre, SKU o estado</span>
             <input className={inputClass} value={followupSearch} onChange={e => setFollowupSearch(e.target.value)} placeholder="Ej. FAR-031 o pendiente" />
@@ -815,9 +849,10 @@ export default function MultiAgentPage() {
               <thead className="bg-slate-50"><tr><th className="p-2">Medicamento / SKU</th><th className="p-2">Estado</th><th className="p-2">Planificadas</th><th className="p-2">Acción</th></tr></thead>
               <tbody>{filteredFollowups.map(f => <tr key={f.id} className={`border-t ${String(f.id) === String(followupId) ? "bg-blue-50" : ""}`}><td className="p-2">{f.product_name}<span className="block text-xs text-slate-500">{f.product_sku} · {f.created_at ? new Date(f.created_at).toLocaleDateString("es-PE", { timeZone: "America/Lima" }) : ""}</span></td><td className="p-2">{f.status}</td><td className="p-2">{f.planned_units}</td><td className="p-2"><button type="button" disabled={loading || receiptBusy || reverseBusy || Boolean(confirmation)} className="underline text-blue-700 disabled:opacity-50" onClick={() => {setFollowupId(String(f.id)); setSelectedCatalogId(String(f.product_id || "")); setCatalogSearch(f.product_sku || ""); setPreview(null); setActionMessage("");}}>{String(f.id) === String(followupId) ? "Seleccionado" : "Seleccionar"}</button></td></tr>)}</tbody>
             </table>
-            {!filteredFollowups.length && <p className="p-3 text-sm text-slate-500">No hay seguimientos coincidentes.</p>}
+            {!filteredFollowups.length && <p className="p-3 text-sm text-slate-500">{followupSearch.trim() ? "No hay seguimientos coincidentes." : followupTab === "active" ? "No hay reposiciones activas." : "Todavía no hay reposiciones finalizadas."}</p>}
           </div>
 
+          {selectedFollowupData && <p className="text-sm text-slate-600">Seguimiento seleccionado: <strong>{selectedFollowupData.product_name} · {selectedFollowupData.product_sku} · {selectedFollowupData.status}</strong></p>}
           <div className="flex flex-wrap gap-2 text-xs">
             {selectedFollowupData?.status === "pendiente" && <button type="button" className="rounded-lg border px-3 py-2 hover:bg-slate-50"
               onClick={() => { setActionMessage("Pospón esta reposición porque el proveedor aún no entregó."); setPreview(null); }}>
@@ -891,7 +926,7 @@ export default function MultiAgentPage() {
       </section>
 
       <section hidden={view !== "manage"} className="rounded-xl border bg-white p-5 space-y-4">
-        <h2 className="font-semibold text-slate-900">Recepción y anulación</h2>
+        <h2 className="font-semibold text-slate-900">{followupTab === "history" ? "Detalle histórico y anulación" : "Detalle y recepción"}</h2>
         <p className="text-sm text-slate-600">
           Utiliza el seguimiento seleccionado arriba, de cualquier medicamento. Confirma la recepción
           <strong> solo cuando las unidades hayan llegado realmente</strong>: esta operación actualiza
