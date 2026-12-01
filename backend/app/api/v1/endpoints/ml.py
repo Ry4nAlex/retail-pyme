@@ -11,7 +11,7 @@ from sqlalchemy import select, func
 from typing import Optional
 from datetime import datetime
 from app.db.database import get_db
-from app.models.models import DatasetUpload, TrainingJob, StockAnalysis
+from app.models.models import DatasetUpload, TrainingJob, StockAnalysis, Sale
 from app.schemas.schemas import (
     DatasetUploadResponse, TrainingJobCreate, TrainingJobResponse,
     StockAnalysisResponse, StockAnalysisListItem,
@@ -132,7 +132,20 @@ async def list_datasets(
         .where(DatasetUpload.company_id == current_user["company_id"])
         .order_by(DatasetUpload.created_at.desc())
     )
-    return r.scalars().all()
+    datasets = r.scalars().all()
+    # Legacy unified imports remain as audit records after their sales are replaced.
+    active_ids = set((await db.scalars(select(Sale.dataset_upload_id).where(
+        Sale.company_id == current_user["company_id"],
+        Sale.dataset_upload_id.is_not(None),
+    ).distinct())).all())
+    result = []
+    for dataset in datasets:
+        data = DatasetUploadResponse.model_validate(dataset)
+        if dataset.file_path == "unified_ingest" and dataset.dataset_type == "sales_history" and dataset.status == "ready":
+            if dataset.id not in active_ids:
+                data.status = "inactive_history"
+        result.append(data)
+    return result
 
 
 @router.delete("/datasets/{dataset_id}")
@@ -141,7 +154,7 @@ async def delete_dataset(
     db: AsyncSession = Depends(get_db),
     current_user: dict = Depends(require_admin),
 ):
-    r = await db.execute(select(DatasetUpload).where(DatasetUpload.id == dataset_id))
+    r = await db.execute(select(DatasetUpload).where(DatasetUpload.id == dataset_id, DatasetUpload.company_id == current_user["company_id"]))
     ds = r.scalar_one_or_none()
     if not ds:
         raise HTTPException(404, "Dataset not found")
@@ -162,7 +175,7 @@ async def preview_dataset(
     db: AsyncSession = Depends(get_db),
     current_user: dict = Depends(require_admin),
 ):
-    r = await db.execute(select(DatasetUpload).where(DatasetUpload.id == dataset_id))
+    r = await db.execute(select(DatasetUpload).where(DatasetUpload.id == dataset_id, DatasetUpload.company_id == current_user["company_id"]))
     ds = r.scalar_one_or_none()
     if not ds:
         raise HTTPException(404, "Dataset not found")

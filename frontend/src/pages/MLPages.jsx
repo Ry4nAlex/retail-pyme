@@ -25,6 +25,7 @@ const DATASET_TYPE_LABELS = Object.fromEntries(TYPES.map((type) => [type.value, 
 const StatusBadge = ({ status }) => {
   const map = {
     ready: { cls: 'badge-green', icon: CheckCircle2, label: 'Listo' },
+    inactive_history: { cls: 'badge-yellow', icon: Clock, label: 'Sin ventas vigentes' },
     failed: { cls: 'badge-red', icon: XCircle, label: 'Fallido' },
     pending: { cls: 'badge-yellow', icon: Clock, label: 'Pendiente' },
     processing: { cls: 'badge-blue', icon: Loader2, label: 'Procesando' },
@@ -109,7 +110,7 @@ export function DatasetsPage() {
         </p>
       </div>
 
-      <IngestPage embedded />
+      <IngestPage embedded onImported={loadDatasets} />
 
       <div className="card p-5">
         <div className="flex items-start justify-between gap-4 mb-4">
@@ -119,7 +120,7 @@ export function DatasetsPage() {
               Cargas registradas
             </h3>
             <p className="text-xs text-slate-400 mt-1">
-              Al eliminar una carga también se eliminan sus ventas e ítems asociados.
+              Las cargas sin ventas vigentes se conservan como historial. Pueden corresponder a reemplazos anteriores. Al eliminar una carga se eliminan sus ventas e ítems asociados.
             </p>
           </div>
 

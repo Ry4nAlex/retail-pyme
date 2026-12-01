@@ -977,7 +977,7 @@ const inventoryComparison =
     </div>
   )
 }
-export default function IngestPage({ embedded = false }) {
+export default function IngestPage({ embedded = false, onImported }) {
   const [files, setFiles] = useState([])           // hasta 2
   const [horizon, setHorizon] = useState(3)
   const [advanced, setAdvanced] = useState(false)
@@ -1046,6 +1046,7 @@ export default function IngestPage({ embedded = false }) {
       const r = await ingestService.all(fd)
       setResult(r.data)
       toast.success('Carga completada')
+      onImported?.()
       if (r.data.ml_error) toast('ML omitido: ' + r.data.ml_error, { icon: '⚠️' })
     } catch (e) {
       const detail = e.response?.data?.detail

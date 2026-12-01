@@ -809,58 +809,11 @@ export default function MultiAgentPage() {
             <span>Buscar seguimiento por nombre, SKU o estado</span>
             <input className={inputClass} value={followupSearch} onChange={e => setFollowupSearch(e.target.value)} placeholder="Ej. FAR-031 o pendiente" />
           </label>
-          <select
-            className={inputClass}
-            value={followupId}
-            disabled={loading || receiptBusy || Boolean(confirmation)}
-            onChange={e => {
-              setFollowupId(e.target.value);
-              const record = followups.find(f => String(f.id) === e.target.value);
-              if (record?.product_id) {
-                setSelectedCatalogId(String(record.product_id));
-                setCatalogSearch(record.product_sku || "");
-              }
-              setPreview(null);
-              setActionMessage("");
-            }}
-          >
-            <option value="">Seleccionar seguimiento</option>
 
-
-{filteredFollowups.map(f => {
-  const createdAt = f.created_at
-    ? new Date(f.created_at)
-    : null;
-
-  const dateLabel =
-    createdAt && !Number.isNaN(createdAt.getTime())
-      ? new Intl.DateTimeFormat("es-PE", {
-          day: "2-digit",
-          month: "2-digit",
-          year: "numeric",
-          timeZone: "America/Lima",
-        }).format(createdAt)
-      : "";
-
-  const productLabel =
-    f.product_name || "Producto sin nombre";
-
-  const skuLabel =
-    f.product_sku || "Sin SKU";
-
-  return (
-    <option key={f.id} value={f.id}>
-      {`${productLabel} · ${skuLabel} · ${f.status} · ${f.planned_units} unidades${dateLabel ? ` · ${dateLabel}` : ""}`}
-    </option>
-  );
-})}
-
-
-          </select>
           <div className="max-h-64 overflow-auto rounded-lg border">
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-50"><tr><th className="p-2">Medicamento / SKU</th><th className="p-2">Estado</th><th className="p-2">Planificadas</th><th className="p-2">Acción</th></tr></thead>
-              <tbody>{filteredFollowups.map(f => <tr key={f.id} className={`border-t ${String(f.id) === String(followupId) ? "bg-blue-50" : ""}`}><td className="p-2">{f.product_name}<span className="block text-xs text-slate-500">{f.product_sku} · {f.created_at ? String(f.created_at).slice(0,10) : ""}</span></td><td className="p-2">{f.status}</td><td className="p-2">{f.planned_units}</td><td className="p-2"><button type="button" disabled={loading || receiptBusy || reverseBusy || Boolean(confirmation)} className="underline text-blue-700 disabled:opacity-50" onClick={() => {setFollowupId(String(f.id)); setSelectedCatalogId(String(f.product_id || "")); setCatalogSearch(f.product_sku || ""); setPreview(null); setActionMessage("");}}>{String(f.id) === String(followupId) ? "Seleccionado" : "Seleccionar"}</button></td></tr>)}</tbody>
+              <tbody>{filteredFollowups.map(f => <tr key={f.id} className={`border-t ${String(f.id) === String(followupId) ? "bg-blue-50" : ""}`}><td className="p-2">{f.product_name}<span className="block text-xs text-slate-500">{f.product_sku} · {f.created_at ? new Date(f.created_at).toLocaleDateString("es-PE", { timeZone: "America/Lima" }) : ""}</span></td><td className="p-2">{f.status}</td><td className="p-2">{f.planned_units}</td><td className="p-2"><button type="button" disabled={loading || receiptBusy || reverseBusy || Boolean(confirmation)} className="underline text-blue-700 disabled:opacity-50" onClick={() => {setFollowupId(String(f.id)); setSelectedCatalogId(String(f.product_id || "")); setCatalogSearch(f.product_sku || ""); setPreview(null); setActionMessage("");}}>{String(f.id) === String(followupId) ? "Seleccionado" : "Seleccionar"}</button></td></tr>)}</tbody>
             </table>
             {!filteredFollowups.length && <p className="p-3 text-sm text-slate-500">No hay seguimientos coincidentes.</p>}
           </div>
@@ -875,8 +828,9 @@ export default function MultiAgentPage() {
               Preparar reactivación
             </button>}
             {canManage && <button type="button" className="rounded-lg border px-3 py-2 hover:bg-slate-50" onClick={() => { setActionMessage("Descarta esta reposición porque ya no se necesita."); setPreview(null); }}>Preparar descarte</button>}
-            {selectedFollowupData && !canManage && <p className="text-slate-500">Seguimiento cerrado: no admite cambios de estado.</p>}
+            {selectedFollowupData && !canManage && <p className="text-slate-500">{selectedFollowupData.status === "recibido" ? "Recepción completada. Si fue errónea, revisa la opción de anulación más abajo." : "Seguimiento cerrado: consulta su historial. Para otra reposición, crea un nuevo seguimiento."}</p>}
           </div>
+          {canManage && <>
           <textarea
             className={inputClass}
             rows={2}
@@ -896,9 +850,10 @@ export default function MultiAgentPage() {
           >
             {loading ? "Procesando..." : "Preparar acción con Gemini"}
           </button>
+          </>}
         </form>
 
-        {preview && (
+        {canManage && preview && (
           <div className="space-y-3 rounded-lg border border-amber-300 bg-amber-50 p-4">
             <h3 className="font-semibold text-slate-900">
               Confirmación requerida
