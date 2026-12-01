@@ -2,6 +2,8 @@ from app.services.replenishment_policy import TRANSITIONS
 
 import asyncio
 import json
+import logging
+from app.services.operational_readonly import tracking_snapshot, simple_tracking_status
 
 from google import genai
 from google.genai import types
@@ -80,7 +82,6 @@ class ReplenishmentTrackingAgent:
             .order_by(
                 ReplenishmentFollowup.created_at.desc()
             )
-            .limit(100)
         )
 
         if product_id is not None:
@@ -223,7 +224,14 @@ class ReplenishmentTrackingAgent:
             product_id=product_id,
         )
 
-        return await self.answer_followups(message, followups, history, product_id is not None)
+        status = simple_tracking_status(message)
+        if status is not None or len(followups) > 100:
+            return tracking_snapshot(followups, status, degraded=status is None)
+        try:
+            return await self.answer_followups(message, followups, history, product_id is not None)
+        except Exception:
+            logging.getLogger(__name__).exception("Error del servicio IA en consulta de seguimiento")
+            return tracking_snapshot(followups, status, degraded=True)
 
     async def answer_followups(self, message, followups, history=None, single_product=False):
         """Shared read-only response path; evaluation supplies synthetic records."""

@@ -18,7 +18,7 @@ import os
 import json
 import unicodedata
 from zipfile import BadZipFile
-from datetime import datetime, date
+from datetime import datetime, date, timedelta
 from decimal import Decimal
 
 import httpx
@@ -30,7 +30,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.database import get_db
 from app.models.models import (
-    Product, Category, Sale, SaleItem, StockAnalysis, DatasetUpload,
+    Product, Category, Sale, SaleItem, StockAnalysis, DatasetUpload, Company,
 )
 from app.core.security import require_admin
 from app.core.config import settings
@@ -281,7 +281,7 @@ async def ingest_all(
 ):
     """
     Procesa 1 o 2 archivos y deja poblado todo el sistema.
-    `replace_existing=True` desactiva productos/ventas previos de la empresa antes de cargar.
+    `replace_existing=True` reemplaza las ventas importadas, conservando el catálogo operativo.
     """
     if not files:
         raise HTTPException(400, "Sube al menos un archivo (ventas, o productos + ventas).")
@@ -318,6 +318,31 @@ async def ingest_all(
     ventas_std = _standardize_sales(ventas_df)
     catalog = _build_catalog(prod_df, ventas_std)
 
+    # Serializar importaciones de la misma empresa y comprobar antes de escribir.
+    await db.execute(select(Company.id).where(Company.id == cid).with_for_update())
+    start = datetime.combine(ventas_std["date"].min().date(), datetime.min.time())
+    end = datetime.combine(ventas_std["date"].max().date() + timedelta(days=1), datetime.min.time())
+    prior = (await db.execute(select(Sale.id).where(Sale.company_id == cid).limit(1))).scalar_one_or_none()
+    overlap = (await db.execute(select(Sale.id).where(
+        Sale.company_id == cid, Sale.sale_date >= start, Sale.sale_date < end,
+    ).limit(1))).scalar_one_or_none()
+    if not replace_existing and overlap is not None:
+        raise HTTPException(409, "El periodo coincide con ventas ya registradas. No se importó nada. Usa un archivo consolidado con reemplazo explícito o carga un periodo nuevo sin solapamiento.")
+    if prior is not None and not replace_existing and run_ml:
+        raise HTTPException(409, "Para generar un nuevo análisis con todo el historial, carga un archivo consolidado y marca Reemplazar carga anterior. Para agregar solo un periodo nuevo, desmarca Ejecutar análisis ML.")
+    if replace_existing:
+        bounds = (await db.execute(select(func.min(Sale.sale_date), func.max(Sale.sale_date)).where(
+            Sale.company_id == cid, Sale.dataset_upload_id.is_not(None),
+        ))).one()
+        if bounds[0] is not None and (start.date() > bounds[0].date() or end.date() <= bounds[1].date()):
+            raise HTTPException(409, "El archivo de reemplazo debe cubrir el periodo histórico importado existente. No se modificaron datos.")
+        manual_overlap = (await db.execute(select(Sale.id).where(
+            Sale.company_id == cid, Sale.dataset_upload_id.is_(None),
+            Sale.sale_date >= start, Sale.sale_date < end,
+        ).limit(1))).scalar_one_or_none()
+        if manual_overlap is not None:
+            raise HTTPException(409, "El periodo contiene ventas sin carga asociada. Se bloqueó el reemplazo para proteger esos registros.")
+
     nombre_carga = " + ".join([x for x in nombres if x])[:255]
 
     dataset_upload = DatasetUpload(
@@ -346,7 +371,7 @@ async def ingest_all(
         # a comprobantes de la empresa.
         company_sale_ids = (
             select(Sale.id)
-            .where(Sale.company_id == cid)
+            .where(Sale.company_id == cid, Sale.dataset_upload_id.is_not(None))
         )
 
         await db.execute(
@@ -357,21 +382,10 @@ async def ingest_all(
         # Luego eliminar los comprobantes de la empresa.
         await db.execute(
             delete(Sale)
-            .where(Sale.company_id == cid)
+            .where(Sale.company_id == cid, Sale.dataset_upload_id.is_not(None))
         )
 
-        # Mantener los productos para no romper referencias
-        # históricas; se desactivan y el upsert actual los reactiva.
-        existing = (
-            await db.execute(
-                select(Product)
-                .where(Product.company_id == cid)
-            )
-        ).scalars().all()
-
-        for p in existing:
-            p.active = False
-
+        # Conservar productos y seguimientos, incluso si no aparecen en la nueva carga.
         await db.flush()
 
     # 3) Upsert de categorías
@@ -403,10 +417,8 @@ async def ingest_all(
             p.category_id = cat.id
             p.unit_cost = info["unit_cost"]
             p.unit_price = info["unit_price"]
-            p.stock = int(info["stock"])
-            p.min_stock = int(info["min_stock"])
-            p.max_stock = int(info["max_stock"])
-            p.active = True
+            # El archivo histórico no es un ajuste del inventario operativo.
+            # Conservar stock, límites y estado activo existentes.
             prod_updated += 1
         else:
             p = Product(
@@ -421,7 +433,9 @@ async def ingest_all(
     await db.flush()
 
     # 5) Insertar ventas (una venta por fecha; ítems por producto) -> enciende Dashboard
-    base_n = (await db.execute(select(func.count(Sale.id)).where(Sale.company_id == cid))).scalar() or 0
+    # El contador por cantidad puede reutilizar números tras eliminaciones.
+    existing_numbers = (await db.scalars(select(Sale.sale_number).where(Sale.company_id == cid))).all()
+    base_n = max((int(str(x).rsplit("-", 1)[-1]) for x in existing_numbers if str(x).rsplit("-", 1)[-1].isdigit()), default=0)
     sales_created = items_created = 0
     n = base_n
     skus_validos = set(prod_by_sku.keys())
@@ -480,7 +494,7 @@ async def ingest_all(
     ml_error = None
     analysis_id = None
     if run_ml:
-        current_stock = {sku: int(info["stock"]) for sku, info in catalog.items()}
+        current_stock = {sku: int(product.stock or 0) for sku, product in prod_by_sku.items()}
         params = {
             "horizon_months": horizon_months,
             "overstock_threshold_days": overstock_threshold_days,

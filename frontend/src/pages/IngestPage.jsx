@@ -1027,6 +1027,7 @@ export default function IngestPage({ embedded = false }) {
 
   const handleIngest = async () => {
     if (files.length === 0) { toast.error('Selecciona al menos un archivo'); return }
+    if (replaceExisting && !window.confirm('Se reemplazarán las ventas importadas de esta empresa. Usa un archivo consolidado con todo el historial. Se conservarán las existencias y límites de los productos existentes. ¿Continuar?')) return
     setUploadError('')
     const fd = new FormData()
     files.forEach((f) => fd.append('files', f))
@@ -1185,7 +1186,7 @@ export default function IngestPage({ embedded = false }) {
 </label>
           <label className="flex items-center gap-2 mt-6 text-sm text-slate-600 cursor-pointer">
             <input type="checkbox" checked={replaceExisting} onChange={(e) => setReplaceExisting(e.target.checked)} className="rounded" />
-            Reemplazar carga anterior
+            Reemplazar historial importado (archivo completo)
           </label>
         </div>
 
@@ -1202,7 +1203,7 @@ export default function IngestPage({ embedded = false }) {
 
         <div className="mt-3 flex items-start gap-2 text-xs text-slate-400">
           <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-          <span>El mes en curso (incompleto) se excluye del modelo para no sesgar la tendencia, pero sí cuenta en el dashboard. Las ventas históricas no descuentan el stock actual del catálogo.</span>
+          <span>El mes en curso (incompleto) se excluye del modelo para no sesgar la tendencia, pero sí cuenta en el dashboard. Las ventas históricas no descuentan ni sobrescriben el stock de productos existentes. Para añadir periodos nuevos sin solapamiento, desmarca Ejecutar análisis ML; para entrenar con todo el historial, carga un archivo consolidado y confirma el reemplazo.</span>
         </div>
 
         <div className="mt-5">

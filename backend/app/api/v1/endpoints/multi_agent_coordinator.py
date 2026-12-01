@@ -1,6 +1,8 @@
 from typing import Literal, Optional
 import re
 from app.services.agent_routing import select_agent
+from app.services.operational_readonly import inventory_snapshot, tracking_snapshot
+from app.services.historical_forecast_query import is_forecast_query, match_rows, render_forecasts
 from app.services.replenishment_crosscheck import build_crosscheck, render_crosscheck
 from uuid import UUID
 
@@ -56,6 +58,36 @@ async def multi_agent_chat(
     # NUNCA responder con datos históricos cuando no se logra resolver.
     selected_product = None
     company_id = user["company_id"]
+
+    # An explicit historical forecast question must not be intercepted by
+    # the live-catalog stock rule. Exact SKU lookups are read-only.
+    if selected == "inventario" and is_forecast_query(request.message):
+        if request.analysis_id is None:
+            raise HTTPException(422, "Selecciona un análisis XGBoost para consultar un pronóstico histórico.")
+        analysis = await db.scalar(select(StockAnalysis).where(
+            StockAnalysis.id == request.analysis_id,
+            StockAnalysis.company_id == company_id,
+        ))
+        if analysis is None:
+            raise HTTPException(404, "Análisis no encontrado")
+        if (analysis.metrics or {}).get("uses_xgboost") is False:
+            raise HTTPException(422, "Selecciona un análisis generado con XGBoost")
+        rows = (analysis.result or {}).get("products", [])
+        matches = match_rows(request.message, rows)
+        if request.product_id is None and request.followup_id is None and matches:
+            # Do not silently answer only a subset of explicit SKU references.
+            catalog = (await db.scalars(select(Product).where(Product.company_id == company_id))).all()
+            known = {str(row['product_id']).casefold() for row in matches}
+            missing = [p.sku for p in catalog if p.sku and p.sku.casefold() not in known and re.search(
+                rf"(?<![\w-]){re.escape(p.sku.casefold())}(?![\w-])", request.message.casefold())]
+            if missing:
+                raise HTTPException(422, "Sin pronóstico en este análisis para: " + ", ".join(missing))
+            return {
+                "success": True, "selected_agent": "inventario",
+                "response": render_forecasts(matches),
+                "model": "consulta_historica_determinista",
+                "tools_used": ["consultar_prediccion"],
+            }
 
     if request.product_id is not None:
         selected_product = await db.scalar(select(Product).where(
@@ -168,24 +200,18 @@ async def multi_agent_chat(
                 "recommendation": recommendation,
             }
         tracking_agent = get_replenishment_tracking_agent()
-        tracking = await tracking_agent.chat(
-            message=(
-                f"Consulta del usuario: {request.message}\n"
-                f"Resultado del agente de inventario: {inventory_answer}\n"
-                "Compara la propuesta con seguimientos existentes. "
-                "No afirmes que se creó una reposición si todavía no se confirmó."
-            ),
-            db=db, company_id=user["company_id"], history=history,
-            product_id=product.id,
-        )
+        records = await tracking_agent.get_followups(db, company_id, product.id)
+        tracking = tracking_snapshot(records)
+        opened = [r for r in records if r["estado"] in ("pendiente", "pospuesto")]
+        action = ("Gestiona el seguimiento abierto; no dupliques la reposición." if opened else
+                  ("No existe seguimiento abierto. Verifica la necesidad vigente antes de registrar una reposición." if recommendation["recommended_units"] > 0 else "No existe seguimiento abierto y la regla vigente no recomienda reponer. Revisa el pronóstico histórico si corresponde."))
         return {
             "success": True, "selected_agent": "colaboracion",
             "agents_used": ["inventario", "seguimiento"],
-            "response": inventory_answer + "\n\n**Seguimiento de reabastecimiento**\n\n" + tracking["response"],
-            "agent_results": {"inventario": inventory_answer, "seguimiento": tracking["response"]},
-            "tools_used": ["recomendacion_por_regla_stock"],
-            "followups_consulted": tracking["followups_consulted"],
-            "recommendation": recommendation,
+            "response": inventory_answer + "\n\n" + tracking["response"] + "\n\n**Conclusión conjunta:** " + action,
+            "model": "coordinacion_determinista",
+            "tools_used": ["recomendacion_por_regla_stock", "consultar_seguimientos"],
+            "followups_consulted": len(records), "recommendation": recommendation,
         }
 
     if selected == "preparar_accion":
@@ -281,7 +307,8 @@ async def multi_agent_chat(
             "reposición pendiente, pospuesta o recibida. "
             "Si un medicamento no tiene seguimiento, indícalo claramente. "
             "No confundas una recomendación con una recepción confirmada. "
-            "No inventes estados ni cantidades. No modifiques el inventario."
+            "No inventes estados ni cantidades. No modifiques el inventario. "
+            "Redacta una única respuesta integrada a la pregunta original, incluyendo las cifras históricas pertinentes y el contraste con los seguimientos. No repitas respuestas independientes."
         )
         tracking_result = await tracking_agent.chat(
             message=tracking_message,
@@ -295,8 +322,8 @@ async def multi_agent_chat(
             "agents_used": ["inventario", "seguimiento"],
             "response": (
                 "**Consulta analítica histórica (no equivale al stock vigente)**\n\n"
-                + inventory_result.response + "\n\n**Seguimiento**\n\n"
-                + tracking_result["response"]
+                + tracking_result["response"] if tracking_result.get("model") != "consulta_determinista" else
+                "**Consulta histórica y resumen de seguimientos (sin síntesis IA)**\n\n" + inventory_result.response + "\n\n" + tracking_result["response"]
             ),
             "agent_results": {
                 "inventario": inventory_result.response,
@@ -323,15 +350,27 @@ async def multi_agent_chat(
             "followups_consulted": result["followups_consulted"],
         }
 
-    result = await chat_with_agent(
-        request=AgentChatRequest(
-            message=request.message,
-            analysis_id=request.analysis_id,
-            history=request.history,
-        ),
-        db=db,
-        current_user=user,
-    )
+    try:
+        result = await chat_with_agent(
+            request=AgentChatRequest(
+                message=request.message,
+                analysis_id=request.analysis_id,
+                history=request.history,
+            ),
+            db=db,
+            current_user=user,
+        )
+    except HTTPException as exc:
+        if exc.status_code not in (429, 502, 503) or request.analysis_id is None:
+            raise
+        analysis = await db.scalar(select(StockAnalysis).where(
+            StockAnalysis.id == request.analysis_id, StockAnalysis.company_id == company_id,
+        ))
+        if analysis is None or (analysis.metrics or {}).get("uses_xgboost") is False:
+            raise
+        return {"success": True, "selected_agent": "inventario", "model": "consulta_determinista",
+                "response": inventory_snapshot((analysis.result or {}).get("products", [])),
+                "tools_used": ["resumir_inventario"]}
     return {
         "success": True,
         "selected_agent": "inventario",
